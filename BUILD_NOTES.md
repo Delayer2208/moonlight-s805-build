@@ -97,3 +97,10 @@ For the S805 target, the upstream 2.7.1 CMake logic supports:
 - The pinned Common C and ENet submodules populated.
 
 This should avoid needing SDL2 and FFmpeg for the initial hardware-decoded client. The remaining work is constructing a compatible sysroot and testing the build, not changing the device.
+
+
+## Confirmed Amlogic header and old CMake issue
+
+The exact `libamcodec` revision referenced by the S805 package recipe is `codesnake/libamcodec` commit `5e23a81`; its source tree contains `amcodec/include/codec.h`. The package recipe installs those headers into the cross sysroot. This is the concrete source for the missing header required by Moonlight's `FindAmlogic.cmake`.
+
+The Sx05RE toolchain recipe supplies CMake 3.6.0. The pinned Moonlight Common C CMakeLists currently declares `cmake_minimum_required(VERSION 3.1...4.0)`, using a version-range syntax newer than CMake 3.6. The build will need a tiny compatibility patch to change that declaration to `VERSION 3.1` (the source uses CMake features available in the older baseline), or use a newer host CMake executable. This is a build-time compatibility issue, not a change to the target device.
