@@ -40,6 +40,24 @@ jobs:
           test -s kodi-addon/resources/gamecontrollerdb.txt
           python3 -m py_compile kodi-addon/default.py scripts/package-kodi-addon.py
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('kodi-addon/addon.xml'); ET.parse('kodi-addon/resources/settings.xml')"
+          python3 - <<'PY'
+          import struct
+          header = bytearray(52)
+          header[:4] = b"\\x7fELF"
+          header[4] = 1  # ELFCLASS32
+          header[5] = 1  # little endian
+          struct.pack_into("<H", header, 18, 40)  # EM_ARM
+          struct.pack_into("<I", header, 36, 0x400)  # hard-float ABI
+          open("/tmp/moonlight-arm-header-fixture", "wb").write(header)
+          PY
+          python3 scripts/package-kodi-addon.py --binary /tmp/moonlight-arm-header-fixture --controller-db upstream/moonlight-embedded/third_party/SDL_GameControllerDB/gamecontrollerdb.txt --output /tmp/moonlight-s805-test.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("/tmp/moonlight-s805-test.zip") as archive:
+              names = set(archive.namelist())
+              assert "script.moonlight.s805/bin/moonlight" in names
+              assert "script.moonlight.s805/resources/gamecontrollerdb.txt" in names
+          PY
 
       - name: Validate feature patches
         working-directory: upstream/moonlight-embedded
