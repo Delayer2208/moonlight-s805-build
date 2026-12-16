@@ -16,7 +16,7 @@ source = path.read_text()
 # array bound. Replace the complete legacy conditional with a fixed,
 # conservative alternate-stack size.
 pattern = re.compile(
-    r"(?m)^#\\s*ifndef\\s+SIGSTKSZ\\s*\\n.*?^#\\s*endif\\s*$",
+    r"(?m)^#\s*ifndef\s+SIGSTKSZ\s*\n.*?^#\s*endif\s*$",
     re.DOTALL,
 )
 replacement = """/* glibc 2.34+ may define SIGSTKSZ using sysconf, which is not
