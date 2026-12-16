@@ -29,10 +29,8 @@ jobs:
         working-directory: upstream/moonlight-embedded
         run: |
           set -eux
-          git apply --recount --check "$GITHUB_WORKSPACE/patches/disable-avahi-discovery.patch"
-          git apply --recount "$GITHUB_WORKSPACE/patches/disable-avahi-discovery.patch"
-          git apply --recount --check "$GITHUB_WORKSPACE/patches/disable-libudev-hotplug.patch"
-          git apply --recount "$GITHUB_WORKSPACE/patches/disable-libudev-hotplug.patch"
+          python3 "$GITHUB_WORKSPACE/scripts/apply-s805-patches.py"
+          git diff --check
 
       - name: Validate pinned submodule CMake compatibility patches
         working-directory: upstream/moonlight-embedded
