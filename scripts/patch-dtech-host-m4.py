@@ -15,14 +15,14 @@ lines = path.read_text().splitlines(keepends=True)
 # across source snapshots, so do not depend on an exact multiline block.
 start = next(
     (i for i, line in enumerate(lines)
-     if re.match(r"^[ \\t]*#[ \\t]*ifndef[ \\t]+SIGSTKSZ\\b", line)),
+     if re.match(r"^[ \t]*#[ \t]*ifndef[ \t]+SIGSTKSZ\b", line)),
     None,
 )
 if start is None:
     raise SystemExit("GNU M4 c-stack.c: could not find #ifndef SIGSTKSZ")
 end = next(
     (i for i in range(start + 1, len(lines))
-     if re.match(r"^[ \\t]*#[ \\t]*endif\\b", lines[i])),
+     if re.match(r"^[ \t]*#[ \t]*endif\b", lines[i])),
     None,
 )
 if end is None:
