@@ -122,3 +122,11 @@ Do not bundle Sx05RE's systemd/libudev or libevdev runtime libraries into the ad
 ### Remaining hard blocker before a trustworthy build
 
 The target's runtime libraries are known to exist, but their exact versions/build provenance and the target's glibc symbol baseline are not yet established. The next safe validation step, when needed, is to collect read-only version/ELF metadata from the box and, if necessary, copy only the relevant development/runtime files into the build sysroot. No device changes are required for that inspection.
+
+
+## Additional CMake compatibility finding
+
+The exact pinned ENet submodule also uses a CMake version range (`2.8.12...3.20`) that CMake 3.6 cannot parse. A second small compatibility patch has now been committed:
+- `patches/enet-cmake-3.6.patch`: changes the minimum declaration to `2.8.12`, retaining the old CMake-compatible baseline.
+
+The build therefore needs to apply both compatibility patches when using the Sx05RE-era CMake 3.6 toolchain. This was found by inspecting the exact pinned ENet commit, not by guessing from a newer ENet release.
