@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+def replace_once(path, old, new):
+    p = ROOT / path
+    data = p.read_text()
+    count = data.count(old)
+    if count != 1:
+        raise SystemExit(f"{path}: expected one occurrence, found {count}: {old!r}")
+    p.write_text(data.replace(old, new, 1))
+replace_once("libgamestream/CMakeLists.txt", "pkg_check_modules(AVAHI REQUIRED avahi-client)\n", "")
+replace_once("libgamestream/CMakeLists.txt",
+ "aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)\n",
+ "aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)\n"
+ 'list(REMOVE_ITEM GAMESTREAM_SRC_LIST "\${CMAKE_CURRENT_SOURCE_DIR}/discover.c")\n'
+ 'list(APPEND GAMESTREAM_SRC_LIST "\${CMAKE_CURRENT_SOURCE_DIR}/discover_stub.c")\n')
+replace_once("libgamestream/CMakeLists.txt", " \${AVAHI_INCLUDE_DIRS}", "")
+replace_once("libgamestream/CMakeLists.txt", " \${AVAHI_LIBRARIES}", "")
+(ROOT / "libgamestream/discover_stub.c").write_text("""#include "errors.h"
+void gs_discover_server(char *dest, unsigned short *port) {
+  (void)dest; (void)port;
+  gs_error = "Automatic discovery is disabled; specify the PC IP address";
+}
+""")
+replace_once("CMakeLists.txt", "pkg_check_modules(UDEV REQUIRED libudev)\n", "")
+replace_once("CMakeLists.txt", " \${UDEV_INCLUDE_DIRS}", "")
+replace_once("CMakeLists.txt", " \${UDEV_LIBRARIES}", "")
+replace_once("src/input/evdev.c", "#include <libudev.h>\n", "")
+(ROOT / "src/input/udev.c").write_text("""#include "udev.h"
+#include "evdev.h"
+#include <dirent.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+void udev_init(bool autoload, struct mapping* mappings, bool verbose, int rotate) {
+  if (!autoload) return;
+  DIR *dir = opendir("/dev/input");
+  if (!dir) { if (verbose) perror("Cannot open /dev/input"); return; }
+  struct dirent *entry;
+  while ((entry = readdir(dir)) != NULL) {
+    if (strncmp(entry->d_name, "event", 5) != 0 || entry->d_name[5] == '\\0') continue;
+    bool numeric = true;
+    for (const char *p = entry->d_name + 5; *p; ++p)
+      if (*p < '0' || *p > '9') { numeric = false; break; }
+    if (!numeric) continue;
+    char path[256];
+    snprintf(path, sizeof(path), "/dev/input/%s", entry->d_name);
+    evdev_create(path, mappings, verbose, rotate);
+  }
+  closedir(dir);
+}
+void udev_destroy(void) {}
+""")
+print("Applied S805 source changes successfully.")
