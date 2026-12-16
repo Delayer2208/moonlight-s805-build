@@ -49,3 +49,26 @@ Its `K1S2` device options explicitly select `meson8b_hd18q.dtd` and `meson8b_hd1
 The build system has a package-only command (`scripts/build package_name[:target]`) and its own cross-toolchain/sysroot. This is a more promising ABI-safe route than compiling against a generic Ubuntu ARM sysroot.
 
 Caution: this archived S805 tree is from the 2018 Sx05RE generation, not the exact dtech LibreELEC 9.2.8.11 image. It is evidence for the correct CPU/ABI and Amlogic codec development package, not proof that its resulting binary will run unchanged on the user's installed image. The final binary must be checked against the target's actual runtime libraries.
+
+
+## Moonlight build dependency map (source inspection)
+
+The Moonlight Embedded 2.7.1 CMake configuration permits a minimal Amlogic-only build:
+- Keep the Amlogic decoder enabled (requires `codec.h` and `libamcodec.so`).
+- Keep ALSA audio enabled.
+- Disable SDL, FFmpeg, X11, PulseAudio and CEC to avoid unrelated platform dependencies.
+- Required client dependencies remain Opus, libevdev, libudev, pkg-config and Moonlight Common C.
+
+The archived S805 build tree contains:
+- `packages/addons/addon-depends/opus`: Opus 1.1.2, configured as a static library on ARM.
+- `packages/sysutils/libevdev`: libevdev 1.5.4.
+- `packages/sysutils/systemd`: systemd 230, which supplies the libudev development/runtime files in that distribution's sysroot.
+- `packages/addons/addon-depends/enet`: ENet 1.3.13, but this is not automatically assumed to be the correct revision for Moonlight Common C. Common C declares ENet as its own git submodule from `cgutman/enet`; that exact submodule revision must be used.
+- `packages/lang/gcc`: GCC 5.4.0 cross-compiler recipe.
+- `packages/virtual/toolchain`: dependency group that assembles the build tools.
+
+This suggests the Moonlight CMake configuration can be kept small and avoid SDL2/FFmpeg completely for this Amlogic hardware-decoder target. The Common C submodule and its ENet revision still need to be pinned to the revision expected by the supplied Moonlight Embedded source.
+
+## Important compatibility caveat
+
+The Sx05RE build tree is useful as a source of S805 build recipes and ABI flags, but it is not the user's exact LibreELEC 9.2.8.11 sysroot. The old build tree's GCC 5.4.0/glibc and package versions must not be assumed to match the installed dtech image. A resulting executable must be checked for ARM hard-float ABI, ELF interpreter, GLIBC symbol versions, and all shared-library dependencies against the actual device before packaging.
