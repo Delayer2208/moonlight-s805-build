@@ -170,3 +170,12 @@ Prefer reproducing the dtech 9.2.8.11 package ABI:
 - dtech's own libamcodec headers and existing device libamcodec runtime
 
 Do not assume a newer host sysroot is compatible just because it targets ARMv7. The final binary must not require GLIBC symbols newer than the target's 2.29 baseline. We still need to verify the actual device's ELF interpreter, GLIBC version and installed SONAMEs.
+
+
+### dtech build-framework route checked
+
+The dtech 9.2.8.11 source includes its own package build framework and a dedicated S805/HD18Q project. Its CMake host package is version 3.14.5 (not 3.6), so both minimum-version patches are harmless but not required when using the exact dtech toolchain.
+
+The framework's `config/path` defines an ARM target prefix and a target sysroot under the S805 build directory. Its package builder is dependency-aware, which could let us add Moonlight as a package and compile it against the actual dtech 9.2.8.11 sysroot without building a separate generic ARM toolchain. The stock `build.sh` itself builds complete firmware images, so the preferred CI route is to invoke the package builder for a custom Moonlight package after bootstrapping the dtech toolchain/dependencies, rather than producing a full OS image.
+
+The tagged S805 profile is an exact match for the reported Cortex-A5 hard-float / NEON-VFPv4 CPU and HD18Q device tree. This is currently the strongest build route found. Remaining work is to verify how to bootstrap only the required dtech toolchain and sysroot in GitHub Actions, then add a Moonlight package recipe and CI artifact packaging without modifying or rebuilding the user's installed OS.
