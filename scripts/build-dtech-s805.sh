@@ -24,10 +24,12 @@ PKG_DIR="$LE_ROOT/packages/misc/moonlight-s805"
 mkdir -p "$PKG_DIR"
 cp "$REPO_ROOT/dtech-package/moonlight-s805/package.mk" "$PKG_DIR/package.mk"
 
-# LibreELEC 9.2.8.11 ships GNU Make 4.2.1, whose host build assumes the
-# obsolete glibc glob interface v1. Patch its host recipe before the build.
+# LibreELEC 9.2.8.11 has older host Make and M4 releases. Patch their
+# compatibility issues with modern glibc before starting the build.
 python3 "$REPO_ROOT/scripts/patch-dtech-host-make.py" \
   "$LE_ROOT/packages/devel/make/package.mk"
+python3 "$REPO_ROOT/scripts/patch-dtech-host-m4.py" \
+  "$LE_ROOT/packages/devel/m4/package.mk"
 
 export MOONLIGHT_SOURCE
 export MOONLIGHT_PATCHER="$REPO_ROOT/scripts/apply-s805-patches.py"
