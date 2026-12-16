@@ -1,0 +1,54 @@
+name: Build Moonlight for S805
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-s805:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out build integration
+        uses: actions/checkout@v4
+
+      - name: Check out dtech LibreELEC-AML 9.2.8.11
+        uses: actions/checkout@v4
+        with:
+          repository: dtechsrv/LibreELEC-AML
+          ref: 84d58722d4ff2f728b171ac2473820561c4bc714
+          path: upstream/LibreELEC-AML
+
+      - name: Check out Moonlight Embedded and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: moonlight-stream/moonlight-embedded
+          ref: 775444287305849ebdf4736c75298ad0713e2d5d
+          path: upstream/moonlight-embedded
+          submodules: recursive
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc build-essential cmake curl gawk gcc g++ git make ninja-build \
+            patch pkg-config python3 rsync unzip wget xz-utils zip zlib1g-dev \
+            libncurses-dev libssl-dev libxml-parser-perl xsltproc
+
+      - name: Build native ARM client and Kodi ZIP
+        run: |
+          set -euxo pipefail
+          ./scripts/build-dtech-s805.sh \
+            "$GITHUB_WORKSPACE/upstream/LibreELEC-AML" \
+            "$GITHUB_WORKSPACE/upstream/moonlight-embedded" \
+            "$GITHUB_WORKSPACE/dist/script.moonlight.s805-0.1.0.zip"
+
+      - name: Upload Kodi ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: moonlight-s805-kodi-addon
+          path: dist/script.moonlight.s805-0.1.0.zip
+          if-no-files-found: error
+          retention-days: 14
