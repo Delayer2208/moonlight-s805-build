@@ -256,3 +256,15 @@ The exact `scripts/build` implementation has now been inspected. It reads the pr
 The build framework explicitly refuses to run as root. A standard GitHub-hosted runner user is non-root, so the workflow should invoke the build directly on the runner rather than inside a root-owned container. The workflow will also need to install the dtech host prerequisites and provide the exact `PROJECT=S805 DEVICE=HD18Q ARCH=arm` environment. The build is dependency-recursive and will create the ARM cross-toolchain itself.
 
 Before a workflow is committed, the custom package recipe still needs to be written with its exact source preparation (Moonlight 2.7.1, Common C commit `b126e481a195fdc7152d211def17190e3434bcce`, ENet commit `dea6fb5414b180908b58c0293c831105b5d124dd`), patch application, target dependencies, install staging and package artifact creation. The two optional-feature patches committed to this repository are implementation drafts only and have not yet been dry-run applied or compiled.
+
+
+
+## Follow-up validation of the input and discovery patches (16 December 2026)
+
+The two feature-removal patches have now been checked against the exact pinned Moonlight Embedded 2.7.1 source files:
+- `discover.h` confirms the stub's signature is exactly `void gs_discover_server(char* dest, unsigned short* port)`.
+- `errors.h` declares `gs_error` as `extern const char*`, matching the stub assignment.
+- `main.c` confirms explicit `-input` devices are opened before `udev_init()`; when explicit inputs are provided, the automatic scan is disabled. The replacement startup scan therefore preserves the intended explicit-input path.
+- `evdev.c` contained an otherwise-unused `#include <libudev.h>`. This would have prevented compilation even after removing the CMake libudev dependency. The include-removal hunk has now been added to `patches/disable-libudev-hotplug.patch` in commit `52b95a6e6f22ecebbfaad869037c33ff8c562271`.
+
+These checks validate the patch interfaces and expose/fix the missing include removal. They are not a substitute for applying the patches to a complete source checkout and compiling them. The patch still needs an actual `git apply --check` and build test.
