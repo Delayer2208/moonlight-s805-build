@@ -283,3 +283,13 @@ Inspected the exact `9.2.8.11` package recipes through the GitHub repository:
 - `libamcodec` for ARM is pinned to `codesnake/libamcodec` commit `5e23a81`. Its package recipe installs headers into the sysroot, but the target install function does not install a runtime library into the add-on. The TV already has `libamcodec.so.0.0`, so the link step still needs a compatible link-time stub/import library or a carefully staged copy of the device library. Do not bundle a second libamcodec runtime until ABI and licensing are checked.
 
 The stock dtech recipes show that Opus, Expat, OpenSSL, libevdev, ALSA, and util-linux/libuuid can be built without the systemd/libudev dependency chain. Curl's stock recipe and the Amlogic link-time library remain the main dependency integration questions before finalizing the Moonlight package recipe.
+
+
+
+## Minimal CURL and Amlogic codec link investigation (16 December 2026)
+
+The exact dtech 9.2.8.11 CURL recipe is at `packages/web/curl/package.mk`. Its stock target dependency list is `toolchain zlib openssl rtmpdump nghttp2`, and its configure options explicitly enable RTMP and HTTP/2. Those features are not required for Moonlight's GameStream HTTPS requests. A custom CURL package configuration should therefore disable RTMP and nghttp2 and avoid adding those packages to the Moonlight dependency chain. OpenSSL remains required; zlib can also be disabled if CURL's configure test and the GameStream use case permit it. This is a build-plan finding, not yet a tested configure result.
+
+The exact dtech `libamcodec` recipe confirms that its `make_target()` and `makeinstall_target()` invoke the upstream `amcodec` install target with separate sysroot/install include destinations. The recipe does not stage a linkable `libamcodec.so` into the target sysroot or add it to the add-on install tree. The target device already has the runtime linker name `/usr/lib/libamcodec.so` (a symlink to `libamcodec.so.0.0`). The initial build therefore needs a deliberate link-only solution: stage the device's exact shared object into a temporary link sysroot, or create a proper import/link stub based on the library's exported symbols. Do not copy an arbitrary Amlogic library from another firmware image, and do not bundle a second runtime copy in the add-on.
+
+The source-level investigation has narrowed the remaining work, but no actual CURL configure test, ARM link, or device ABI verification has yet been run. A read-only capture of the device's ELF metadata and, if needed, its exact `libamcodec.so.0.0` will be required before final linking.
