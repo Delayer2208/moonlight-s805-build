@@ -34,9 +34,11 @@ post_makeinstall_target() {
   [ -s "${INSTALL}/usr/bin/moonlight" ] || die "Moonlight executable was not installed"
   [ -s "${INSTALL}/usr/lib/libmoonlight-aml.so" ] || die "Amlogic decoder library was not installed"
   [ -n "${MOONLIGHT_OUTPUT}" ] || die "MOONLIGHT_OUTPUT must name the output ZIP"
+  [ -n "${MOONLIGHT_ADDON_SOURCE}" ] || die "MOONLIGHT_ADDON_SOURCE must point to kodi-addon sources"
   python3 "${MOONLIGHT_PACKAGER}" \
     --binary "${INSTALL}/usr/bin/moonlight" \
     --aml-library "${INSTALL}/usr/lib/libmoonlight-aml.so" \
+    --source "${MOONLIGHT_ADDON_SOURCE}" \
     --controller-db "${MOONLIGHT_SOURCE}/third_party/SDL_GameControllerDB/gamecontrollerdb.txt" \
     --output "${MOONLIGHT_OUTPUT}"
 }
