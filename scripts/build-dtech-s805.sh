@@ -31,6 +31,24 @@ python3 "$REPO_ROOT/scripts/patch-dtech-host-make.py" \
 python3 "$REPO_ROOT/scripts/patch-dtech-host-m4-recipe.py" \
   "$LE_ROOT/packages/devel/m4/package.mk"
 
+# p7zip 16.02's host-side 7za build uses old HRESULT constants in
+# switch labels. GCC 8 diagnoses their signed-to-unsigned conversion as
+# narrowing; suppress that legacy warning for the host utility only.
+python3 - "$LE_ROOT/packages/addons/addon-depends/system-tools-depends/p7zip/package.mk" <<'PY'
+import pathlib
+import sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+old = "make CXX=$CXX CC=$CC 7za"
+new = 'make CXX="$CXX -Wno-narrowing" CC=$CC 7za'
+if old in s:
+    s = s.replace(old, new, 1)
+elif new not in s:
+    raise SystemExit("unexpected p7zip host recipe: 7za compiler command not found")
+p.write_text(s)
+print("Patched p7zip 16.02 host build for GCC narrowing diagnostic")
+PY
+
 # Binutils 2.32's optional gold linker fails with current host GCC because
 # gold/errors.h relies on an indirect <string> include. We do not use gold;
 # LibreELEC uses the default BFD linker, so disable this optional component.
