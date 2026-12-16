@@ -12,10 +12,10 @@ replace_once("libgamestream/CMakeLists.txt", "pkg_check_modules(AVAHI REQUIRED a
 replace_once("libgamestream/CMakeLists.txt",
  "aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)\n",
  "aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)\n"
- 'list(REMOVE_ITEM GAMESTREAM_SRC_LIST "\${CMAKE_CURRENT_SOURCE_DIR}/discover.c")\n'
- 'list(APPEND GAMESTREAM_SRC_LIST "\${CMAKE_CURRENT_SOURCE_DIR}/discover_stub.c")\n')
-replace_once("libgamestream/CMakeLists.txt", " \${AVAHI_INCLUDE_DIRS}", "")
-replace_once("libgamestream/CMakeLists.txt", " \${AVAHI_LIBRARIES}", "")
+ 'list(REMOVE_ITEM GAMESTREAM_SRC_LIST "${CMAKE_CURRENT_SOURCE_DIR}/discover.c")\n'
+ 'list(APPEND GAMESTREAM_SRC_LIST "${CMAKE_CURRENT_SOURCE_DIR}/discover_stub.c")\n')
+replace_once("libgamestream/CMakeLists.txt", " ${AVAHI_INCLUDE_DIRS}", "")
+replace_once("libgamestream/CMakeLists.txt", " ${AVAHI_LIBRARIES}", "")
 (ROOT / "libgamestream/discover_stub.c").write_text("""#include "errors.h"
 void gs_discover_server(char *dest, unsigned short *port) {
   (void)dest; (void)port;
@@ -23,8 +23,8 @@ void gs_discover_server(char *dest, unsigned short *port) {
 }
 """)
 replace_once("CMakeLists.txt", "pkg_check_modules(UDEV REQUIRED libudev)\n", "")
-replace_once("CMakeLists.txt", " \${UDEV_INCLUDE_DIRS}", "")
-replace_once("CMakeLists.txt", " \${UDEV_LIBRARIES}", "")
+replace_once("CMakeLists.txt", " ${UDEV_INCLUDE_DIRS}", "")
+replace_once("CMakeLists.txt", " ${UDEV_LIBRARIES}", "")
 replace_once("src/input/evdev.c", "#include <libudev.h>\n", "")
 (ROOT / "src/input/udev.c").write_text("""#include "udev.h"
 #include "evdev.h"
