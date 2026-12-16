@@ -192,3 +192,20 @@ The dtech virtual `toolchain` package declares the host-side tools needed for a 
 A GitHub Actions runner can check out the exact dtech tag, set `PROJECT=S805 DEVICE=HD18Q ARCH=arm`, overlay a custom Moonlight package recipe, and invoke `scripts/build moonlight:target`. The package recipe must declare every target dependency explicitly so the framework builds the target libraries into its own sysroot before Moonlight is configured. The resulting package install tree can then be assembled into a Kodi add-on ZIP without building or flashing a full LibreELEC image.
 
 This is now the leading implementation route. It is not yet a working build: the custom package recipe, source/submodule preparation, target dependency list, CI bootstrap, and ELF validation still need to be implemented and run. The package-only route may still be resource-intensive because it builds the distribution's host compiler and target C library dependencies on a clean runner.
+
+
+## Target dependency recipes inspected (16 December 2026)
+
+The dtech 9.2.8.11 package recipes confirm the exact dependency package names and versions:
+- `opus` 1.3.1 is built static for ARM, so it can be linked into Moonlight without adding a runtime Opus dependency.
+- `libevdev` 1.7.0 is built shared; the target already reports runtime SONAME `libevdev.so.2` (installed file `libevdev.so.2.3.0`).
+- `alsa-lib` 1.1.9 is built shared; the target already has `libasound.so.2`.
+- `openssl` 1.1.1v is the distribution's OpenSSL package; the target already has OpenSSL 1.1 SONAMEs.
+- `libamcodec` package recipe pins codesnake commit `5e23a81` and installs codec headers into the sysroot, but its target install function does not install the runtime `libamcodec.so` linker library.
+- `systemd` 242 supplies libudev, but its package recipe pulls in several other target packages (libcap, kmod, util-linux, entropy, libidn2, wait-time-sync). Building all of systemd only to get udev headers would add unnecessary build cost.
+
+### Link-time sysroot requirement still unresolved
+
+The device's runtime `libamcodec.so` and `libudev.so.1` are present, but the dtech source recipes alone do not put those exact runtime libraries into the custom package sysroot. The codec recipe provides headers only, and libudev's headers come from systemd's source/build. We should not substitute arbitrary host libraries or ship mismatched runtime copies. The clean solution is to populate a small link sysroot with the target's existing ABI-compatible shared objects (or use carefully constructed link-only stubs where safe), while using the matching dtech source headers and package metadata. This is a specific integration issue to solve before the first real link, not evidence that the target lacks these libraries.
+
+For a lean initial build, Opus can be static; libevdev, ALSA, OpenSSL, libudev and libamcodec should resolve to the target's existing runtime SONAMEs. Avoid building the full systemd package merely to obtain libudev development files if the matching headers can be staged independently.
