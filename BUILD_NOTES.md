@@ -236,3 +236,14 @@ This should let the S805 build avoid Avahi, D-Bus, libdaemon and ConnMan. The Ko
 - SDL, FFmpeg, X11, PulseAudio and CEC remain disabled for the initial Amlogic hardware-decoded build.
 
 The main unresolved build-system task is how to populate the target sysroot with the exact target's runtime-only libraries (notably libamcodec and libudev) and the matching development headers without dragging in unnecessary portions of systemd or shipping duplicate runtime libraries.
+
+
+## libudev removal / static input enumeration patch drafted (16 December 2026)
+
+A second portability patch is committed as `patches/disable-libudev-hotplug.patch` (commit `4d7109a362023a99c89f1fe7d07311620a9ae808`). It removes the mandatory libudev pkg-config/link dependency and replaces the udev monitor implementation with a small `/dev/input/eventN` directory scan at startup. Explicit `-input` devices remain supported through the existing code path. This avoids needing systemd's libudev development headers and the systemd package's large dependency chain for the first appliance build.
+
+Trade-off: input devices connected after Moonlight starts will not be auto-added. A controller should be connected before launching a stream. This is acceptable for an initial Kodi-driven appliance build, but needs real testing with the user's controller and device permissions. The patch is drafted but not yet compile-tested.
+
+### Reduced target dependencies after the two optional-feature patches
+
+The proposed S805 build no longer needs Avahi or libudev. The key remaining external target libraries are CURL, OpenSSL, Expat, libuuid, libevdev, ALSA and Amlogic codec; Opus can be static. This significantly reduces the number of distribution packages required. The patches must still be applied and built against the pinned source before any claim of successful compilation.
