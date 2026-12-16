@@ -220,3 +220,19 @@ The initial dependency list therefore needs to include more than Opus/libevdev/l
 - make a deliberate source-level change to remove/disable optional discovery support if Avahi is not required for manually entered host addresses.
 
 Do not mark the first build as dependency-complete until these libraries are accounted for. In particular, the upstream GameStream CMake file currently marks Avahi REQUIRED, so simply setting the top-level SDL/FFmpeg/Pulse/CEC options OFF does not remove that dependency.
+
+
+## Avahi-free manual host selection patch drafted (16 December 2026)
+
+A proposed patch is now committed as `patches/disable-avahi-discovery.patch` (commit `2c463700b1b1c6b067633c6c76ae93eada021905`). It removes the required Avahi pkg-config dependency from `libgamestream/CMakeLists.txt`, substitutes a tiny `gs_discover_server()` stub, and leaves explicit-IP connection/pairing/list/stream functionality intact. The exact upstream `src/main.c` flow confirms that automatic discovery is only entered when no host address was supplied; if an address is present, the client proceeds directly to host configuration and `gs_init()`.
+
+This should let the S805 build avoid Avahi, D-Bus, libdaemon and ConnMan. The Kodi front end will need to store and pass the PC's IP address. The patch is drafted but has not yet been applied to a source checkout or compile-tested; it must be validated against the pinned v2.7.1 tree before it is treated as build-ready.
+
+### Updated likely dependency set
+
+- Required target-side libraries: CURL, OpenSSL, Expat, libuuid, libevdev, libudev, ALSA, and Amlogic codec.
+- Opus can be static.
+- Avahi is no longer required if the patch applies cleanly and manual IP selection is used.
+- SDL, FFmpeg, X11, PulseAudio and CEC remain disabled for the initial Amlogic hardware-decoded build.
+
+The main unresolved build-system task is how to populate the target sysroot with the exact target's runtime-only libraries (notably libamcodec and libudev) and the matching development headers without dragging in unnecessary portions of systemd or shipping duplicate runtime libraries.
