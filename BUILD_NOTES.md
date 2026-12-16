@@ -72,3 +72,28 @@ This suggests the Moonlight CMake configuration can be kept small and avoid SDL2
 ## Important compatibility caveat
 
 The Sx05RE build tree is useful as a source of S805 build recipes and ABI flags, but it is not the user's exact LibreELEC 9.2.8.11 sysroot. The old build tree's GCC 5.4.0/glibc and package versions must not be assumed to match the installed dtech image. A resulting executable must be checked for ARM hard-float ABI, ELF interpreter, GLIBC symbol versions, and all shared-library dependencies against the actual device before packaging.
+
+
+## Exact source revisions pinned for Moonlight Embedded 2.7.1
+
+The Git tree for Moonlight Embedded tag `v2.7.1` identifies these exact submodule revisions:
+- `moonlight-common-c`: `b126e481a195fdc7152d211def17190e3434bcce`
+- `SDL_GameControllerDB`: `cbfc87488e446c446d5b5ded1d99a0df2273d499`
+
+The matching Moonlight Common C tree pins its ENet submodule to:
+- `cgutman/enet`: `dea6fb5414b180908b58c0293c831105b5d124dd`
+
+This removes the risk of accidentally building the 2.7.1 client against today's incompatible Common C/ENet revisions. The Common C revision used by 2.7.1 depends on OpenSSL and ENet; it does not require Expat in that pinned revision.
+
+The SDL controller database submodule is still needed by the upstream install rule even when SDL video/input support is disabled, unless that install rule is patched out. The safer first build is to fetch the pinned submodule as intended.
+
+## First-build CMake configuration direction
+
+For the S805 target, the upstream 2.7.1 CMake logic supports:
+- Amlogic hardware video decoder enabled.
+- ALSA audio enabled.
+- SDL, FFmpeg, X11, PulseAudio and CEC disabled.
+- Opus, libevdev, libudev and OpenSSL supplied by the ARM sysroot.
+- The pinned Common C and ENet submodules populated.
+
+This should avoid needing SDL2 and FFmpeg for the initial hardware-decoded client. The remaining work is constructing a compatible sysroot and testing the build, not changing the device.
