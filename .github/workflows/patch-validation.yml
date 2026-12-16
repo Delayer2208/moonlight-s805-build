@@ -1,0 +1,44 @@
+name: Validate Moonlight patches
+
+on:
+  push:
+    paths:
+      - "patches/**"
+      - ".github/workflows/patch-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  patch-check:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out build repository
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Moonlight Embedded source
+        uses: actions/checkout@v4
+        with:
+          repository: moonlight-stream/moonlight-embedded
+          ref: v2.7.1
+          path: upstream/moonlight-embedded
+          submodules: recursive
+
+      - name: Validate feature patches
+        working-directory: upstream/moonlight-embedded
+        run: |
+          set -eux
+          git apply --check "$GITHUB_WORKSPACE/patches/disable-avahi-discovery.patch"
+          git apply "$GITHUB_WORKSPACE/patches/disable-avahi-discovery.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/disable-libudev-hotplug.patch"
+          git apply "$GITHUB_WORKSPACE/patches/disable-libudev-hotplug.patch"
+
+      - name: Validate pinned submodule CMake compatibility patches
+        working-directory: upstream/moonlight-embedded
+        run: |
+          set -eux
+          git -C third_party/moonlight-common-c apply --check "$GITHUB_WORKSPACE/patches/moonlight-common-c-cmake-3.6.patch"
+          git -C third_party/moonlight-common-c apply "$GITHUB_WORKSPACE/patches/moonlight-common-c-cmake-3.6.patch"
+          git -C third_party/moonlight-common-c/enet apply --check "$GITHUB_WORKSPACE/patches/enet-cmake-3.6.patch"
+          git -C third_party/moonlight-common-c/enet apply "$GITHUB_WORKSPACE/patches/enet-cmake-3.6.patch"
