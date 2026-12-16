@@ -51,4 +51,11 @@ void udev_init(bool autoload, struct mapping* mappings, bool verbose, int rotate
 }
 void udev_destroy(void) {}
 """)
+replace_once("third_party/moonlight-common-c/CMakeLists.txt",
+    "cmake_minimum_required(VERSION 3.1...4.0)",
+    "cmake_minimum_required(VERSION 3.1)")
+replace_once("third_party/moonlight-common-c/enet/CMakeLists.txt",
+    "cmake_minimum_required(VERSION 2.8.12...3.20)",
+    "cmake_minimum_required(VERSION 2.8.12)")
+
 print("Applied S805 source changes successfully.")
