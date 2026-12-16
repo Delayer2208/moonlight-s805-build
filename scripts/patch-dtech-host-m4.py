@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Make GNU M4 1.4.18's SIGSTKSZ constant on modern glibc hosts."""
 import pathlib
+import re
 import sys
 
 if len(sys.argv) != 2:
@@ -8,18 +9,26 @@ if len(sys.argv) != 2:
 
 path = pathlib.Path(sys.argv[1])
 source = path.read_text()
-needle = "#include <signal.h>"
-replacement = """#include <signal.h>
 
-/* glibc 2.34+ exposes SIGSTKSZ through sysconf, so it is not a
-   compile-time constant. GNU M4 1.4.18's gnulib code needs an array
-   bound and a preprocessor comparison; use the conservative 64 KiB
-   alternate stack used by newer gnulib releases. */
+# M4 1.4.18's gnulib source spells the include as "# include <signal.h>"
+# and then tests SIGSTKSZ in a preprocessor expression. On glibc 2.34+
+# SIGSTKSZ can expand to sysconf(...), which is not valid in #if or an
+# array bound. Replace the complete legacy conditional with a fixed,
+# conservative alternate-stack size.
+pattern = re.compile(
+    r"(?m)^#\\s*ifndef\\s+SIGSTKSZ\\s*\\n.*?^#\\s*endif\\s*$",
+    re.DOTALL,
+)
+replacement = """/* glibc 2.34+ may define SIGSTKSZ using sysconf, which is not
+   a compile-time constant. GNU M4 1.4.18's gnulib code needs a constant
+   array bound, so use the conservative 64 KiB alternate stack. */
 #ifdef SIGSTKSZ
 # undef SIGSTKSZ
 #endif
-#define SIGSTKSZ 65536"""
-if source.count(needle) != 1:
-    raise SystemExit("unexpected GNU M4 c-stack.c signal.h include")
-path.write_text(source.replace(needle, replacement))
+#define SIGSTKSZ 65536
+"""
+patched, count = pattern.subn(replacement.rstrip(), source, count=1)
+if count != 1:
+    raise SystemExit("unexpected GNU M4 c-stack.c SIGSTKSZ block")
+path.write_text(patched)
 print("Patched GNU M4 1.4.18 SIGSTKSZ for modern glibc")
