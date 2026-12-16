@@ -171,3 +171,13 @@ diff --git a/src/input/udev.c b/src/input/udev.c
 +
 +void udev_destroy(void) {
 +}
+
+diff --git a/src/input/evdev.c b/src/input/evdev.c
+--- a/src/input/evdev.c
++++ b/src/input/evdev.c
+@@ -26,7 +26,6 @@
+ #include "libevdev/libevdev.h"
+ #include <Limelight.h>
+ 
+-#include <libudev.h>
+ #include <stdio.h>
