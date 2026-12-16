@@ -9,7 +9,8 @@ import xbmcgui
 ADDON = xbmcaddon.Addon()
 DIALOG = xbmcgui.Dialog()
 BIN = "/storage/.kodi/addons/script.moonlight.s805/bin/moonlight"
-LOG = "/storage/.kodi/temp/moonlight-s805.log"\nMAPPING = os.path.join(os.path.dirname(__file__), "resources", "gamecontrollerdb.txt")
+LOG = "/storage/.kodi/temp/moonlight-s805.log"
+MAPPING = os.path.join(os.path.dirname(__file__), "resources", "gamecontrollerdb.txt")
 
 def setting(key, prompt):
     value = ADDON.getSetting(key)
@@ -97,7 +98,8 @@ def main():
         ["-1080", "-fps", "30", "-bitrate", "12000"]
     ]
     DIALOG.ok("Moonlight", "Starting " + app + ". Kodi will be unavailable during streaming.")
-    input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]\n    run(["stream", "-app", app] + profiles[quality] + input_args + base)
+    input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
+    run(["stream", "-app", app] + profiles[quality] + input_args + base)
 
 if __name__ == "__main__":
     main()
