@@ -33,3 +33,19 @@ This repository is the working area for a Moonlight Embedded build and Kodi inte
 5. Build the Kodi launcher/add-on only after the streaming binary is verified.
 
 No installable ZIP has been produced yet. Do not install anything on the device until the package has been tested.
+
+
+## Additional S805-specific confirmation
+
+The archived Sx05RE build tree is an older LibreELEC/AlexELEC-derived project with a dedicated S805 target. Its S805 project options specify:
+- `TARGET_ARCH=arm`
+- `TARGET_CPU="cortex-a5"`
+- `TARGET_FLOAT="hard"`
+- `TARGET_FPU="neon-vfpv4"`
+- `KODIPLAYER_DRIVER="libamcodec"`
+
+Its `K1S2` device options explicitly select `meson8b_hd18q.dtd` and `meson8b_hd18q.dtb`, matching the HD18Q family reported by the device.
+
+The build system has a package-only command (`scripts/build package_name[:target]`) and its own cross-toolchain/sysroot. This is a more promising ABI-safe route than compiling against a generic Ubuntu ARM sysroot.
+
+Caution: this archived S805 tree is from the 2018 Sx05RE generation, not the exact dtech LibreELEC 9.2.8.11 image. It is evidence for the correct CPU/ABI and Amlogic codec development package, not proof that its resulting binary will run unchanged on the user's installed image. The final binary must be checked against the target's actual runtime libraries.
