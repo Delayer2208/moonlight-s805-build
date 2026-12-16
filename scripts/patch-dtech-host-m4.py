@@ -24,7 +24,7 @@ replacement = [
 # conditionals rather than stopping at the first #endif.
 start = next(
     (i for i, line in enumerate(lines)
-     if re.match(r"^[ \t]*#[ \t]*ifndef[ \t]+SIGSTKSZ\\b", line)),
+     if re.match(r"^[ \t]*#[ \t]*ifndef[ \t]+SIGSTKSZ\b", line)),
     None,
 )
 
@@ -32,9 +32,9 @@ if start is not None:
     depth = 0
     end = None
     for i in range(start, len(lines)):
-        if re.match(r"^[ \t]*#[ \t]*(if|ifdef|ifndef)\\b", lines[i]):
+        if re.match(r"^[ \t]*#[ \t]*(if|ifdef|ifndef)\b", lines[i]):
             depth += 1
-        elif re.match(r"^[ \t]*#[ \t]*endif\\b", lines[i]):
+        elif re.match(r"^[ \t]*#[ \t]*endif\b", lines[i]):
             depth -= 1
             if depth == 0:
                 end = i
