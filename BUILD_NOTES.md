@@ -179,3 +179,16 @@ The dtech 9.2.8.11 source includes its own package build framework and a dedicat
 The framework's `config/path` defines an ARM target prefix and a target sysroot under the S805 build directory. Its package builder is dependency-aware, which could let us add Moonlight as a package and compile it against the actual dtech 9.2.8.11 sysroot without building a separate generic ARM toolchain. The stock `build.sh` itself builds complete firmware images, so the preferred CI route is to invoke the package builder for a custom Moonlight package after bootstrapping the dtech toolchain/dependencies, rather than producing a full OS image.
 
 The tagged S805 profile is an exact match for the reported Cortex-A5 hard-float / NEON-VFPv4 CPU and HD18Q device tree. This is currently the strongest build route found. Remaining work is to verify how to bootstrap only the required dtech toolchain and sysroot in GitHub Actions, then add a Moonlight package recipe and CI artifact packaging without modifying or rebuilding the user's installed OS.
+
+
+## Package-only toolchain bootstrap verified (16 December 2026)
+
+The dtech 9.2.8.11 build entry point is confirmed to support an individual package invocation: `scripts/build package_name[:target]`. It sources the project/device configuration, initializes the package cache, recursively builds the selected package's declared dependencies, sets up the target cross-toolchain, and then builds only that package. This avoids invoking `scripts/image` or building a complete firmware image.
+
+The dtech virtual `toolchain` package declares the host-side tools needed for a package build (including CMake, Ninja, Meson, pkg-config, GCC, binutils, and related build utilities). The GCC 8.3.0 recipe declares its bootstrap, host, and target dependencies and uses the target sysroot plus the distribution's ARM target triple. This is a real dependency-aware bootstrap path, not a prebuilt generic compiler assumption.
+
+### CI build plan
+
+A GitHub Actions runner can check out the exact dtech tag, set `PROJECT=S805 DEVICE=HD18Q ARCH=arm`, overlay a custom Moonlight package recipe, and invoke `scripts/build moonlight:target`. The package recipe must declare every target dependency explicitly so the framework builds the target libraries into its own sysroot before Moonlight is configured. The resulting package install tree can then be assembled into a Kodi add-on ZIP without building or flashing a full LibreELEC image.
+
+This is now the leading implementation route. It is not yet a working build: the custom package recipe, source/submodule preparation, target dependency list, CI bootstrap, and ELF validation still need to be implemented and run. The package-only route may still be resource-intensive because it builds the distribution's host compiler and target C library dependencies on a clean runner.
