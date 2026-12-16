@@ -70,7 +70,7 @@ def main():
         return
     if choice == 1:
         output = run(["list"] + base)
-        DIALOG.text("Available games", output or "No game list returned. See the log.")
+        DIALOG.textviewer("Available games", output or "No game list returned. See the log.")
         return
     output = run(["list"] + base)
     apps = []
