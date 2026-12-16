@@ -268,3 +268,18 @@ The two feature-removal patches have now been checked against the exact pinned M
 - `evdev.c` contained an otherwise-unused `#include <libudev.h>`. This would have prevented compilation even after removing the CMake libudev dependency. The include-removal hunk has now been added to `patches/disable-libudev-hotplug.patch` in commit `52b95a6e6f22ecebbfaad869037c33ff8c562271`.
 
 These checks validate the patch interfaces and expose/fix the missing include removal. They are not a substitute for applying the patches to a complete source checkout and compiling them. The patch still needs an actual `git apply --check` and build test.
+
+
+## dtech 9.2.8.11 package recipe findings (16 December 2026)
+
+Inspected the exact `9.2.8.11` package recipes through the GitHub repository:
+- `libevdev 1.7.0`: target dependency is only `toolchain`; shared library enabled. This is a small, straightforward dependency.
+- `alsa-lib 1.1.9`: target dependency is only `toolchain`; the device already has `libasound.so.2`.
+- `opus 1.3.1`: target dependency is only `toolchain`; the recipe builds static Opus with fixed-point enabled on ARM, so no Opus runtime library needs to be shipped.
+- `expat 2.2.5`: target dependency is only `toolchain`; shared library enabled and docs/tools/examples/tests disabled.
+- `openssl 1.1.1v`: target dependency is only `toolchain`; the recipe installs target libraries and headers into the target sysroot. The device reports OpenSSL 1.1 SONAMEs.
+- `util-linux 2.33.2`: target dependency is only `toolchain`; its target configure options explicitly enable `libuuid`. This can supply the UUID development files without building the systemd/libudev chain.
+- `curl 7.66.0`: the stock recipe has extra target dependencies `zlib openssl rtmpdump nghttp2`. For GameStream, only basic HTTP(S) functionality is required; we should investigate a lean curl configuration to avoid bringing in unrelated RTMP/HTTP2 dependencies.
+- `libamcodec` for ARM is pinned to `codesnake/libamcodec` commit `5e23a81`. Its package recipe installs headers into the sysroot, but the target install function does not install a runtime library into the add-on. The TV already has `libamcodec.so.0.0`, so the link step still needs a compatible link-time stub/import library or a carefully staged copy of the device library. Do not bundle a second libamcodec runtime until ABI and licensing are checked.
+
+The stock dtech recipes show that Opus, Expat, OpenSSL, libevdev, ALSA, and util-linux/libuuid can be built without the systemd/libudev dependency chain. Curl's stock recipe and the Amlogic link-time library remain the main dependency integration questions before finalizing the Moonlight package recipe.
