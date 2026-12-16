@@ -1,13 +1,15 @@
 diff --git a/libgamestream/CMakeLists.txt b/libgamestream/CMakeLists.txt
 diff --git a/libgamestream/CMakeLists.txt b/libgamestream/CMakeLists.txt
+diff --git a/libgamestream/CMakeLists.txt b/libgamestream/CMakeLists.txt
 --- a/libgamestream/CMakeLists.txt
 +++ b/libgamestream/CMakeLists.txt
-@@ -8,3 +8,2 @@
+@@ -7,5 +7,4 @@
  find_package(EXPAT REQUIRED)
  
 -pkg_check_modules(AVAHI REQUIRED avahi-client)
-@@ -11,2 +10,4 @@
+ 
  aux_source_directory(./ GAMESTREAM_SRC_LIST)
+@@ -12,1 +11,3 @@
  aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)
 +list(REMOVE_ITEM GAMESTREAM_SRC_LIST "${CMAKE_CURRENT_SOURCE_DIR}/discover.c")
 +list(APPEND GAMESTREAM_SRC_LIST "${CMAKE_CURRENT_SOURCE_DIR}/discover_stub.c")
