@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.moonlight.s805" name="Moonlight S805" version="0.1.0" provider-name="Moonlight S805">
+  <requires>
+    <import addon="xbmc.python" version="2.1.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary>Moonlight streaming client for Amlogic S805</summary>
+    <description>Connects Kodi on Amlogic S805 to a Moonlight-compatible PC running Sunshine or GameStream.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+  </extension>
+</addon>
