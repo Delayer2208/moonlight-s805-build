@@ -209,3 +209,14 @@ The dtech 9.2.8.11 package recipes confirm the exact dependency package names an
 The device's runtime `libamcodec.so` and `libudev.so.1` are present, but the dtech source recipes alone do not put those exact runtime libraries into the custom package sysroot. The codec recipe provides headers only, and libudev's headers come from systemd's source/build. We should not substitute arbitrary host libraries or ship mismatched runtime copies. The clean solution is to populate a small link sysroot with the target's existing ABI-compatible shared objects (or use carefully constructed link-only stubs where safe), while using the matching dtech source headers and package metadata. This is a specific integration issue to solve before the first real link, not evidence that the target lacks these libraries.
 
 For a lean initial build, Opus can be static; libevdev, ALSA, OpenSSL, libudev and libamcodec should resolve to the target's existing runtime SONAMEs. Avoid building the full systemd package merely to obtain libudev development files if the matching headers can be staged independently.
+
+
+## Full upstream link dependency graph checked (16 December 2026)
+
+Inspection of the exact Moonlight Embedded 2.7.1 `libgamestream/CMakeLists.txt` exposed additional required libraries that were not obvious from the top-level client CMake file. The GameStream library requires CMake packages for libuuid, Threads, CURL, OpenSSL 1.1+, Expat, and Avahi client. It compiles the pinned Common C/ENet source into `moonlight-common`, then links GameStream against CURL, OpenSSL, Expat, Avahi, UUID, pthreads and dl.
+
+The initial dependency list therefore needs to include more than Opus/libevdev/libudev/ALSA/Amlogic. For a complete build we must either:
+- provide the dtech target development packages and matching runtime SONAMEs for CURL, OpenSSL, Expat, Avahi client, libuuid, libevdev, libudev and ALSA; or
+- make a deliberate source-level change to remove/disable optional discovery support if Avahi is not required for manually entered host addresses.
+
+Do not mark the first build as dependency-complete until these libraries are accounted for. In particular, the upstream GameStream CMake file currently marks Avahi REQUIRED, so simply setting the top-level SDL/FFmpeg/Pulse/CEC options OFF does not remove that dependency.
