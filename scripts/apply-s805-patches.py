@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path.cwd()
 def replace_once(path, old, new):
     p = ROOT / path
     data = p.read_text()
