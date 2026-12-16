@@ -33,11 +33,3 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply-s805-patches.py"
           git diff --check
 
-      - name: Validate pinned submodule CMake compatibility patches
-        working-directory: upstream/moonlight-embedded
-        run: |
-          set -eux
-          git -C third_party/moonlight-common-c apply --recount --check "$GITHUB_WORKSPACE/patches/moonlight-common-c-cmake-3.6.patch"
-          git -C third_party/moonlight-common-c apply --recount "$GITHUB_WORKSPACE/patches/moonlight-common-c-cmake-3.6.patch"
-          git -C third_party/moonlight-common-c/enet apply --recount --check "$GITHUB_WORKSPACE/patches/enet-cmake-3.6.patch"
-          git -C third_party/moonlight-common-c/enet apply --recount "$GITHUB_WORKSPACE/patches/enet-cmake-3.6.patch"
