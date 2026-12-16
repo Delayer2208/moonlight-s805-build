@@ -25,8 +25,12 @@ def run(args):
         DIALOG.ok("Moonlight S805", "The Moonlight client binary is not installed yet.")
         return ""
     try:
+        env = os.environ.copy()
+        addon_lib = os.path.join(os.path.dirname(BIN), "lib")
+        old_lib_path = env.get("LD_LIBRARY_PATH", "")
+        env["LD_LIBRARY_PATH"] = addon_lib + (os.pathsep + old_lib_path if old_lib_path else "")
         proc = subprocess.Popen([BIN] + args, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT)
+                                stderr=subprocess.STDOUT, env=env)
         output = proc.communicate()[0]
         try:
             output = output.decode("utf-8", "replace")
