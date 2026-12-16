@@ -38,7 +38,7 @@ jobs:
         run: |
           set -eux
           test -s kodi-addon/resources/gamecontrollerdb.txt
-          python3 -m py_compile kodi-addon/default.py
+          python3 -m py_compile kodi-addon/default.py scripts/package-kodi-addon.py
           python3 -c "import xml.etree.ElementTree as ET; ET.parse('kodi-addon/addon.xml'); ET.parse('kodi-addon/resources/settings.xml')"
 
       - name: Validate feature patches
