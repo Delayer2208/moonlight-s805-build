@@ -5,6 +5,7 @@ on:
     paths:
       - "patches/**"
       - "scripts/**"
+      - "kodi-addon/**"
       - ".github/workflows/patch-validation.yml"
   workflow_dispatch:
 
@@ -25,6 +26,12 @@ jobs:
           ref: v2.7.1
           path: upstream/moonlight-embedded
           submodules: recursive
+
+      - name: Validate Kodi add-on source
+        run: |
+          set -eux
+          python3 -m py_compile kodi-addon/default.py
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('kodi-addon/addon.xml'); ET.parse('kodi-addon/resources/settings.xml')"
 
       - name: Validate feature patches
         working-directory: upstream/moonlight-embedded
