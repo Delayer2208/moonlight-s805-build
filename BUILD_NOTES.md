@@ -1,0 +1,35 @@
+# Moonlight for Amlogic S805 / LibreELEC
+
+This repository is the working area for a Moonlight Embedded build and Kodi integration targeting the user's Amlogic S805 (HD18Q) box.
+
+## Confirmed target profile
+
+- LibreELEC: dtech 9.2.8.11 (HD18Q.arm)
+- Kodi: 18.9 Leia
+- Kernel: 3.10.108
+- CPU: ARMv7, Cortex-A5 (CPU part 0xc05), NEON/VFPv4
+- ABI: 32-bit ARM hard-float
+- Runtime Amlogic library: `/usr/lib/libamcodec.so`
+- Runtime FFmpeg libraries include libavcodec.so.58 and libavutil.so.56
+- Runtime OpenSSL libraries include libssl.so.1.1 and libcrypto.so.1.1
+- Runtime libevdev and libudev shared libraries are present; development headers are not installed on the box.
+
+## Source findings
+
+- The supplied Moonlight Embedded 2.7.1 source includes `src/video/aml.c` and `cmake/FindAmlogic.cmake`.
+- Moonlight's Amlogic CMake module searches for `codec.h` and `libamcodec.so`.
+- The source archive omits its `moonlight-common-c` git submodule; it must be populated during the build.
+- Moonlight requires Opus, libevdev, and libudev for its main client.
+- The Sx05RE LibreELEC-derived source tree has an S805 project profile targeting `cortex-a5`, hard-float, and `neon-vfpv4`.
+- Its S805 device profile `K1S2` explicitly builds the `meson8b_hd18q` device tree, matching the HD18Q board family.
+- Its `libamcodec` package recipe installs the Amlogic headers under `/usr/include/amcodec` and builds the ARM library from the codesnake libamcodec source.
+
+## Build constraints / next work
+
+1. Establish a reproducible cross-build environment whose ABI and shared-library versions are compatible with LibreELEC 9.2.8.11.
+2. Build/populate Moonlight Common C and the required Opus, libevdev, and libudev development dependencies.
+3. Build Moonlight Embedded with the native Amlogic decoder enabled and optional SDL/X11/Pulse features disabled where unnecessary.
+4. Verify the resulting ELF architecture, interpreter, and NEEDED libraries before packaging.
+5. Build the Kodi launcher/add-on only after the streaming binary is verified.
+
+No installable ZIP has been produced yet. Do not install anything on the device until the package has been tested.
