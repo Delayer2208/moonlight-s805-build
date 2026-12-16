@@ -104,3 +104,21 @@ This should avoid needing SDL2 and FFmpeg for the initial hardware-decoded clien
 The exact `libamcodec` revision referenced by the S805 package recipe is `codesnake/libamcodec` commit `5e23a81`; its source tree contains `amcodec/include/codec.h`. The package recipe installs those headers into the cross sysroot. This is the concrete source for the missing header required by Moonlight's `FindAmlogic.cmake`.
 
 The Sx05RE toolchain recipe supplies CMake 3.6.0. The pinned Moonlight Common C CMakeLists currently declares `cmake_minimum_required(VERSION 3.1...4.0)`, using a version-range syntax newer than CMake 3.6. The build will need a tiny compatibility patch to change that declaration to `VERSION 3.1` (the source uses CMake features available in the older baseline), or use a newer host CMake executable. This is a build-time compatibility issue, not a change to the target device.
+
+
+## Further sysroot investigation (16 December 2026)
+
+The old Sx05RE recipes confirm a useful split between build-time headers and target runtime libraries:
+- Its systemd recipe is pinned to systemd 230 and builds a complete target systemd package with the udev interfaces. This gives a source for the libudev API headers, but does not prove that its built libudev binary matches the dtech image's installed `libudev.so.1.6.14`.
+- Its libevdev recipe is pinned to 1.5.4 and builds a shared library. The user's device already has `libevdev.so.2.3.0`; use the installed runtime library rather than blindly bundling the older Sx05RE library.
+- Its Opus recipe builds Opus 1.1.2 as a static library on ARM, which is suitable for avoiding an extra target-side shared-library dependency.
+- The Sx05RE package-only build command recursively builds dependencies and invokes the project's toolchain setup. It is not a simple standalone compiler invocation; bootstrapping it in GitHub Actions would mean bringing up the old build framework and its host dependencies.
+- The old project's CMake recipe is 3.6.0, reinforcing the need for the already-committed Common C minimum-version compatibility patch.
+
+### Updated compatibility decision
+
+Do not bundle Sx05RE's systemd/libudev or libevdev runtime libraries into the add-on just because the S805 profile matches. The user's dtech image has its own runtime library set. Prefer compiling against compatible headers while linking against the device's existing runtime libraries, then inspect the final ELF's NEEDED entries and symbol requirements. The exact device glibc version and library ABI still need to be verified before choosing the final cross-sysroot.
+
+### Remaining hard blocker before a trustworthy build
+
+The target's runtime libraries are known to exist, but their exact versions/build provenance and the target's glibc symbol baseline are not yet established. The next safe validation step, when needed, is to collect read-only version/ELF metadata from the box and, if necessary, copy only the relevant development/runtime files into the build sysroot. No device changes are required for that inspection.
