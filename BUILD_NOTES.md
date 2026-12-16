@@ -130,3 +130,43 @@ The exact pinned ENet submodule also uses a CMake version range (`2.8.12...3.20`
 - `patches/enet-cmake-3.6.patch`: changes the minimum declaration to `2.8.12`, retaining the old CMake-compatible baseline.
 
 The build therefore needs to apply both compatibility patches when using the Sx05RE-era CMake 3.6 toolchain. This was found by inspecting the exact pinned ENet commit, not by guessing from a newer ENet release.
+
+
+## Exact dtech LibreELEC 9.2.8.11 source profile found (16 December 2026)
+
+A more relevant source tree has now been identified: `dtechsrv/LibreELEC-AML`, tag `9.2.8.11` (commit `84d58722d4ff2f728b171ac2473820561c4bc714`). Unlike the generic archived Sx05RE recipes, this is the dtech distribution family used by the target.
+
+The tagged source explicitly contains `projects/S805` and `projects/S805/devices/HD18Q`. Its S805 options confirm:
+- `TARGET_CPU=cortex-a5`
+- `TARGET_FLOAT=hard`
+- `TARGET_FPU=neon-vfpv4`
+- `KODIPLAYER_DRIVER=libamcodec`
+- Kernel configuration identifies Linux 3.10.108.
+
+The exact 9.2.8.11 package recipes identify:
+- glibc 2.29
+- OpenSSL 1.1.1v
+- libevdev 1.7.0
+- systemd 242 (the source of libudev/udev headers and library)
+- Opus 1.3.1, built static with fixed-point enabled for ARM
+- ALSA-lib 1.1.9
+- libamcodec commit 5e23a81 (same codec header source already identified)
+
+This is a major improvement: the build can now use the distribution's own package versions and compiler settings as the reference instead of treating Sx05RE as the primary compatibility source. The old Sx05RE tree remains useful only as a fallback/reference.
+
+### Important release/tag nuance
+
+The dtech Git tag `9.2.8.11` source tree contains the S805/HD18Q project configuration, although the GitHub release page labels the public 9.2.8.11 release as WeTek-only after a later correction. The dtech archive lists HD18Q 9.2.8.11 images. Therefore the tag's source recipes are useful for the user's reported HD18Q installation, but the exact installed runtime still must be checked rather than inferred solely from the tag.
+
+### Updated sysroot strategy
+
+Prefer reproducing the dtech 9.2.8.11 package ABI:
+- glibc 2.29 / ARM hard-float baseline
+- OpenSSL 1.1.1v headers and ABI
+- systemd 242 libudev development interface
+- libevdev 1.7.0 headers/interface, while resolving against the target's installed runtime library
+- ALSA-lib 1.1.9 headers/interface, while resolving against target runtime
+- static Opus 1.3.1
+- dtech's own libamcodec headers and existing device libamcodec runtime
+
+Do not assume a newer host sysroot is compatible just because it targets ARMv7. The final binary must not require GLIBC symbols newer than the target's 2.29 baseline. We still need to verify the actual device's ELF interpreter, GLIBC version and installed SONAMEs.
