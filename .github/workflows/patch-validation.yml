@@ -58,6 +58,54 @@ jobs:
           grep -q '^#define SIGSTKSZ 65536$' /tmp/m4-c-stack-fixture.c
           ! grep -q 'HAVE_LIBSIGSEGV && SIGSTKSZ' /tmp/m4-c-stack-fixture.c
 
+          # Also cover the source variant that uses a different conditional
+          # spelling and therefore has no literal "#ifndef SIGSTKSZ" line.
+          cat > /tmp/m4-c-stack-alternate.c <<'EOF'
+          #include <signal.h>
+          #if !defined (SIGSTKSZ)
+          # define SIGSTKSZ 16384
+          #endif
+          int stack_size = SIGSTKSZ;
+          EOF
+          python3 scripts/patch-dtech-host-m4.py /tmp/m4-c-stack-alternate.c
+          grep -q '^#define SIGSTKSZ 65536
+      - name: Validate Kodi add-on source
+        run: |
+          set -eux
+          test -s kodi-addon/resources/gamecontrollerdb.txt
+          python3 -m py_compile kodi-addon/default.py scripts/package-kodi-addon.py scripts/patch-dtech-host-make.py scripts/patch-dtech-host-m4.py scripts/patch-dtech-host-m4-recipe.py
+          bash -n dtech-package/moonlight-s805/package.mk
+          bash -n scripts/build-dtech-s805.sh
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('kodi-addon/addon.xml'); ET.parse('kodi-addon/resources/settings.xml')"
+          python3 - <<'PY'
+          import struct
+          header = bytearray(52)
+          header[:4] = b"\x7fELF"
+          header[4] = 1
+          header[5] = 1
+          struct.pack_into("<H", header, 18, 40)
+          struct.pack_into("<I", header, 36, 0x400)
+          open("/tmp/moonlight-arm-header-fixture", "wb").write(header)
+          open("/tmp/moonlight-aml-header-fixture", "wb").write(header)
+          PY
+          python3 scripts/package-kodi-addon.py --binary /tmp/moonlight-arm-header-fixture --aml-library /tmp/moonlight-aml-header-fixture --controller-db upstream/moonlight-embedded/third_party/SDL_GameControllerDB/gamecontrollerdb.txt --output /tmp/moonlight-s805-test.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile("/tmp/moonlight-s805-test.zip") as archive:
+              names = set(archive.namelist())
+              assert "script.moonlight.s805/bin/moonlight" in names
+              assert "script.moonlight.s805/resources/gamecontrollerdb.txt" in names
+              assert "script.moonlight.s805/bin/lib/libmoonlight-aml.so" in names
+          PY
+
+      - name: Validate feature patches
+        working-directory: upstream/moonlight-embedded
+        run: |
+          set -eux
+          python3 "$GITHUB_WORKSPACE/scripts/apply-s805-patches.py"
+          git diff --check
+ /tmp/m4-c-stack-alternate.c
+
       - name: Validate Kodi add-on source
         run: |
           set -eux
