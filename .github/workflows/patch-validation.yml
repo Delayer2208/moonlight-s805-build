@@ -43,7 +43,7 @@ jobs:
           python3 - <<'PY'
           import struct
           header = bytearray(52)
-          header[:4] = b"\\x7fELF"
+          header[:4] = b"\x7fELF"
           header[4] = 1  # ELFCLASS32
           header[5] = 1  # little endian
           struct.pack_into("<H", header, 18, 40)  # EM_ARM
