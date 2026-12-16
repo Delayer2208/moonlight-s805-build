@@ -31,6 +31,22 @@ python3 "$REPO_ROOT/scripts/patch-dtech-host-make.py" \
 python3 "$REPO_ROOT/scripts/patch-dtech-host-m4-recipe.py" \
   "$LE_ROOT/packages/devel/m4/package.mk"
 
+# Binutils 2.32's optional gold linker fails with current host GCC because
+# gold/errors.h relies on an indirect <string> include. We do not use gold;
+# LibreELEC uses the default BFD linker, so disable this optional component.
+python3 - "$LE_ROOT/packages/devel/binutils/package.mk" <<'PY'
+import pathlib
+import sys
+p = pathlib.Path(sys.argv[1])
+s = p.read_text()
+if '--enable-gold' in s:
+    s = s.replace('--enable-gold', '--disable-gold', 1)
+elif '--disable-gold' not in s:
+    raise SystemExit("unexpected binutils host recipe: gold option not found")
+p.write_text(s)
+print("Disabled unused Binutils gold linker for host build")
+PY
+
 export MOONLIGHT_M4_PATCHER="$REPO_ROOT/scripts/patch-dtech-host-m4.py"
 export MOONLIGHT_SOURCE
 export MOONLIGHT_PATCHER="$REPO_ROOT/scripts/apply-s805-patches.py"
