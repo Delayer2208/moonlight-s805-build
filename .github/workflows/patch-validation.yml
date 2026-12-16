@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "patches/**"
+      - "scripts/**"
       - ".github/workflows/patch-validation.yml"
   workflow_dispatch:
 
