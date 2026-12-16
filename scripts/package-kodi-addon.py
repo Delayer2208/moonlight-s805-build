@@ -14,7 +14,7 @@ ADDON_ID = "script.moonlight.s805"
 
 def check_arm_hard_float(path):
     data = Path(path).read_bytes()[:40]
-    if len(data) < 40 or data[:4] != b"\\x7fELF":
+    if len(data) < 40 or data[:4] != b"\x7fELF":
         raise SystemExit("Moonlight executable is not a valid ELF file")
     if data[4] != 1 or data[5] != 1:
         raise SystemExit("Expected a 32-bit little-endian ARM executable")
