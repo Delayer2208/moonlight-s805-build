@@ -247,3 +247,12 @@ Trade-off: input devices connected after Moonlight starts will not be auto-added
 ### Reduced target dependencies after the two optional-feature patches
 
 The proposed S805 build no longer needs Avahi or libudev. The key remaining external target libraries are CURL, OpenSSL, Expat, libuuid, libevdev, ALSA and Amlogic codec; Opus can be static. This significantly reduces the number of distribution packages required. The patches must still be applied and built against the pinned source before any claim of successful compilation.
+
+
+## Package builder mechanics confirmed (16 December 2026)
+
+The exact `scripts/build` implementation has now been inspected. It reads the project/device configuration, sources the selected `package.mk`, recursively invokes `scripts/build` for each declared dependency, sets up the target toolchain, configures/builds/installs the package, and merges its package-specific sysroot into the common target sysroot. Therefore a custom package under the dtech `packages/` tree can be built with `scripts/build moonlight:target`; this is not just a theoretical Makefile target.
+
+The build framework explicitly refuses to run as root. A standard GitHub-hosted runner user is non-root, so the workflow should invoke the build directly on the runner rather than inside a root-owned container. The workflow will also need to install the dtech host prerequisites and provide the exact `PROJECT=S805 DEVICE=HD18Q ARCH=arm` environment. The build is dependency-recursive and will create the ARM cross-toolchain itself.
+
+Before a workflow is committed, the custom package recipe still needs to be written with its exact source preparation (Moonlight 2.7.1, Common C commit `b126e481a195fdc7152d211def17190e3434bcce`, ENet commit `dea6fb5414b180908b58c0293c831105b5d124dd`), patch application, target dependencies, install staging and package artifact creation. The two optional-feature patches committed to this repository are implementation drafts only and have not yet been dry-run applied or compiled.
