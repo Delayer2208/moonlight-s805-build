@@ -28,10 +28,11 @@ cp "$REPO_ROOT/dtech-package/moonlight-s805/package.mk" "$PKG_DIR/package.mk"
 # compatibility issues with modern glibc before starting the build.
 python3 "$REPO_ROOT/scripts/patch-dtech-host-make.py" \
   "$LE_ROOT/packages/devel/make/package.mk"
-python3 "$REPO_ROOT/scripts/patch-dtech-host-m4.py" \
+python3 "$REPO_ROOT/scripts/patch-dtech-host-m4-recipe.py" \
   "$LE_ROOT/packages/devel/m4/package.mk"
 
-export MOONLIGHT_M4_PATCHER="$REPO_ROOT/scripts/patch-dtech-host-m4.py"\nexport MOONLIGHT_SOURCE
+export MOONLIGHT_M4_PATCHER="$REPO_ROOT/scripts/patch-dtech-host-m4.py"
+export MOONLIGHT_SOURCE
 export MOONLIGHT_PATCHER="$REPO_ROOT/scripts/apply-s805-patches.py"
 export MOONLIGHT_PACKAGER="$REPO_ROOT/scripts/package-kodi-addon.py"
 export MOONLIGHT_ADDON_SOURCE="$REPO_ROOT/kodi-addon"
