@@ -30,6 +30,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, help="Path to the compiled ARM hard-float moonlight executable")
     parser.add_argument("--source", default="kodi-addon", help="Kodi add-on source directory")
+    parser.add_argument("--controller-db", help="Optional SDL GameControllerDB file to bundle from the pinned upstream checkout")
     parser.add_argument("--output", default="dist/script.moonlight.s805-0.1.0.zip")
     args = parser.parse_args()
 
@@ -40,9 +41,11 @@ def main():
     check_arm_hard_float(binary)
 
     addon_xml = source / "addon.xml"
-    mapping = source / "resources" / "gamecontrollerdb.txt"
-    if not addon_xml.is_file() or not mapping.is_file() or mapping.stat().st_size == 0:
-        raise SystemExit("Add-on XML or bundled controller mapping database is missing")
+    if not addon_xml.is_file():
+        raise SystemExit("Add-on XML is missing")
+    mapping_source = Path(args.controller_db).resolve() if args.controller_db else source / "resources" / "gamecontrollerdb.txt"
+    if not mapping_source.is_file() or mapping_source.stat().st_size == 0:
+        raise SystemExit("Controller mapping database is missing; pass --controller-db or stage it under resources/")
     root = ET.parse(str(addon_xml)).getroot()
     if root.attrib.get("id") != ADDON_ID:
         raise SystemExit("Unexpected Kodi add-on ID")
@@ -52,6 +55,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix="moonlight-s805-") as temp:
         staging = Path(temp) / ADDON_ID
         shutil.copytree(str(source), str(staging))
+        staged_mapping = staging / "resources" / "gamecontrollerdb.txt"
+        if args.controller_db:
+            staged_mapping.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(mapping_source), str(staged_mapping))
         bindir = staging / "bin"
         bindir.mkdir(exist_ok=True)
         target_binary = bindir / "moonlight"
