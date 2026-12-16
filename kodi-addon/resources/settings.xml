@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings>
+  <category label="Connection">
+    <setting id="host" type="text" label="Gaming PC IP address" default=""/>
+  </category>
+</settings>
