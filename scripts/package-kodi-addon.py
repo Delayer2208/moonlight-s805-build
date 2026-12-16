@@ -31,14 +31,19 @@ def main():
     parser.add_argument("--binary", required=True, help="Path to the compiled ARM hard-float moonlight executable")
     parser.add_argument("--source", default="kodi-addon", help="Kodi add-on source directory")
     parser.add_argument("--controller-db", help="Optional SDL GameControllerDB file to bundle from the pinned upstream checkout")
+    parser.add_argument("--aml-library", required=True, help="Compiled libmoonlight-aml.so for the Amlogic decoder")
     parser.add_argument("--output", default="dist/script.moonlight.s805-0.1.0.zip")
     args = parser.parse_args()
 
     source = Path(args.source).resolve()
     binary = Path(args.binary).resolve()
+    aml_library = Path(args.aml_library).resolve()
     if not binary.is_file():
         raise SystemExit("Moonlight executable not found: " + str(binary))
     check_arm_hard_float(binary)
+    if not aml_library.is_file():
+        raise SystemExit("Amlogic decoder library not found: " + str(aml_library))
+    check_arm_hard_float(aml_library)
 
     addon_xml = source / "addon.xml"
     if not addon_xml.is_file():
@@ -64,6 +69,9 @@ def main():
         target_binary = bindir / "moonlight"
         shutil.copy2(str(binary), str(target_binary))
         target_binary.chmod(target_binary.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        libdir = bindir / "lib"
+        libdir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(aml_library), str(libdir / "libmoonlight-aml.so"))
         with zipfile.ZipFile(str(output), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for path in sorted(staging.rglob("*")):
                 if path.is_file():
