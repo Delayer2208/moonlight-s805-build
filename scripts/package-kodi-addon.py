@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build a Kodi 18 ZIP from the add-on sources and a target ARM Moonlight binary."""
 import argparse
-import os
 import shutil
 import stat
 import struct
