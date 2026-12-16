@@ -43,7 +43,7 @@ jobs:
           dump_config_logs() {
             status=$?
             echo "===== ARM cross-compiler config.log diagnostics ====="
-            find "$GITHUB_WORKSPACE/upstream/LibreELEC-AML/build.LibreELEC-HD18Q.arm-9.2.8.11" -path '*/.armv7a-libreelec-linux-gnueabi/config.log' -type f -print -exec tail -n 120 {} \\;
+            find "$GITHUB_WORKSPACE/upstream/LibreELEC-AML/build.LibreELEC-HD18Q.arm-9.2.8.11" -path '*/.armv7a-libreelec-linux-gnueabi/config.log' -type f -print -exec tail -n 120 {} \;
             exit "$status"
           }
           trap dump_config_logs ERR
