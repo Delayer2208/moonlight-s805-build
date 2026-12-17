@@ -2,6 +2,9 @@ name: Build Moonlight for S805
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -32,9 +35,9 @@ jobs:
       - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            bc build-essential cmake curl gawk gcc g++ git make ninja-build \
-            patch pkg-config python3 rsync unzip wget xz-utils zip zlib1g-dev \
+          sudo apt-get install -y --no-install-recommends \\
+            bc build-essential cmake curl gawk gcc g++ git make ninja-build \\
+            patch pkg-config python3 rsync unzip wget xz-utils zip zlib1g-dev \\
             libncurses-dev libssl-dev libxml-parser-perl xsltproc
 
       - name: Build native ARM client and Kodi ZIP
@@ -43,13 +46,13 @@ jobs:
           dump_config_logs() {
             status=$?
             echo "===== ARM cross-compiler config.log diagnostics ====="
-            find "$GITHUB_WORKSPACE/upstream/LibreELEC-AML/build.LibreELEC-HD18Q.arm-9.2.8.11" -path '*/.armv7a-libreelec-linux-gnueabi/config.log' -type f -print -exec tail -n 120 {} \;
+            find "$GITHUB_WORKSPACE/upstream/LibreELEC-AML/build.LibreELEC-HD18Q.arm-9.2.8.11" -type f -name config.log -path '*/.armv7a-libreelec-linux-gnueabi/*' -print -exec tail -n 120 {} +
             exit "$status"
           }
           trap dump_config_logs ERR
-          bash ./scripts/build-dtech-s805.sh \
-            "$GITHUB_WORKSPACE/upstream/LibreELEC-AML" \
-            "$GITHUB_WORKSPACE/upstream/moonlight-embedded" \
+          bash ./scripts/build-dtech-s805.sh \\
+            "$GITHUB_WORKSPACE/upstream/LibreELEC-AML" \\
+            "$GITHUB_WORKSPACE/upstream/moonlight-embedded" \\
             "$GITHUB_WORKSPACE/dist/script.moonlight.s805-0.1.0.zip"
 
       - name: Upload Kodi ZIP
