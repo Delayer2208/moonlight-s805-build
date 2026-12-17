@@ -8,6 +8,13 @@ def replace_once(path, old, new):
     if count != 1:
         raise SystemExit(f"{path}: expected one occurrence, found {count}: {old!r}")
     p.write_text(data.replace(old, new, 1))
+def replace_all(path, old, new):
+    p = ROOT / path
+    data = p.read_text()
+    count = data.count(old)
+    if count == 0:
+        raise SystemExit(f"{path}: expected at least one occurrence of {old!r}")
+    p.write_text(data.replace(old, new))
 replace_once("libgamestream/CMakeLists.txt", "pkg_check_modules(AVAHI REQUIRED avahi-client)\n", "")
 replace_once("libgamestream/CMakeLists.txt",
  "aux_source_directory(../third_party/h264bitstream GAMESTREAM_SRC_LIST)\n",
@@ -25,6 +32,8 @@ void gs_discover_server(char *dest, unsigned short *port) {
 replace_once("src/video/aml.c",
     "codec_checkin_pts(&codecParam, decodeUnit->presentationTimeMs);",
     "codec_checkin_pts(&codecParam, (unsigned long)((decodeUnit->presentationTimeUs * 90) / 1000));")
+replace_all("src/input/evdev.c", "ev->input_event_sec", "ev->time.tv_sec")
+replace_all("src/input/evdev.c", "ev->input_event_usec", "ev->time.tv_usec")
 replace_once("CMakeLists.txt", "pkg_check_modules(UDEV REQUIRED libudev)\n", "")
 replace_once("CMakeLists.txt", " ${UDEV_INCLUDE_DIRS}", "")
 replace_once("CMakeLists.txt", " ${UDEV_LIBRARIES}", "")
