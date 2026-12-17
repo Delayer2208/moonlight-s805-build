@@ -33,11 +33,15 @@ post_makeinstall_target() {
   [ -n "${MOONLIGHT_SOURCE}" ] || die "MOONLIGHT_SOURCE is required for the controller database"
   [ -s "${INSTALL}/usr/bin/moonlight" ] || die "Moonlight executable was not installed"
   [ -s "${INSTALL}/usr/lib/libmoonlight-aml.so" ] || die "Amlogic decoder library was not installed"
+  [ -s "${INSTALL}/usr/lib/libgamestream.so.4" ] || die "GameStream shared library was not installed"
+  [ -s "${INSTALL}/usr/lib/libmoonlight-common.so.4" ] || die "Moonlight common shared library was not installed"
   [ -n "${MOONLIGHT_OUTPUT}" ] || die "MOONLIGHT_OUTPUT must name the output ZIP"
   [ -n "${MOONLIGHT_ADDON_SOURCE}" ] || die "MOONLIGHT_ADDON_SOURCE must point to kodi-addon sources"
   python3 "${MOONLIGHT_PACKAGER}" \
     --binary "${INSTALL}/usr/bin/moonlight" \
     --aml-library "${INSTALL}/usr/lib/libmoonlight-aml.so" \
+    --gamestream-library "${INSTALL}/usr/lib/libgamestream.so.4" \
+    --common-library "${INSTALL}/usr/lib/libmoonlight-common.so.4" \
     --source "${MOONLIGHT_ADDON_SOURCE}" \
     --controller-db "${MOONLIGHT_SOURCE}/third_party/SDL_GameControllerDB/gamecontrollerdb.txt" \
     --output "${MOONLIGHT_OUTPUT}"
