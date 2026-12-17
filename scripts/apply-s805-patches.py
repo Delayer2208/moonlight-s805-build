@@ -22,6 +22,9 @@ void gs_discover_server(char *dest, unsigned short *port) {
   gs_error = "Automatic discovery is disabled; specify the PC IP address";
 }
 """)
+replace_once("src/video/aml.c",
+    "codec_checkin_pts(&codecParam, decodeUnit->presentationTimeMs);",
+    "codec_checkin_pts(&codecParam, (unsigned long)((decodeUnit->presentationTimeUs * 90) / 1000));")
 replace_once("CMakeLists.txt", "pkg_check_modules(UDEV REQUIRED libudev)\n", "")
 replace_once("CMakeLists.txt", " ${UDEV_INCLUDE_DIRS}", "")
 replace_once("CMakeLists.txt", " ${UDEV_LIBRARIES}", "")
