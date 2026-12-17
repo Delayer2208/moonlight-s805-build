@@ -62,7 +62,37 @@ if '--enable-gold' in s:
 elif '--disable-gold' not in s:
     raise SystemExit("unexpected binutils host recipe: gold option not found")
 p.write_text(s)
+
 print("Disabled unused Binutils gold linker for host build")
+PY
+
+# The S805 profile adds -fuse-ld=gold to target LDFLAGS when GOLD_SUPPORT
+# is enabled. The cross toolchain deliberately uses the default BFD linker,
+# because the dtech Binutils host recipe above disables gold. Remove the
+# incompatible flag and disable GCC's optional gold integration as well.
+python3 - "$LE_ROOT/config/optimize" "$LE_ROOT/packages/lang/gcc/package.mk" <<'PY'
+import pathlib
+import sys
+
+optimize = pathlib.Path(sys.argv[1])
+s = optimize.read_text()
+old = 'LDFLAGS_OPTIM_GOLD="-fuse-ld=gold"'
+new = 'LDFLAGS_OPTIM_GOLD=""'
+if old in s:
+    s = s.replace(old, new, 1)
+elif new not in s:
+    raise SystemExit("unexpected config/optimize: gold linker flag definition not found")
+optimize.write_text(s)
+print("Removed unavailable gold linker flag from target LDFLAGS")
+
+gcc = pathlib.Path(sys.argv[2])
+s = gcc.read_text()
+if "--enable-gold" in s:
+    s = s.replace("--enable-gold", "--disable-gold", 1)
+elif "--disable-gold" not in s:
+    raise SystemExit("unexpected GCC recipe: gold linker option not found")
+gcc.write_text(s)
+print("Disabled GCC gold integration to match BFD-only Binutils")
 PY
 
 export MOONLIGHT_M4_PATCHER="$REPO_ROOT/scripts/patch-dtech-host-m4.py"
