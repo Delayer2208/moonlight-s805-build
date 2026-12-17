@@ -32,12 +32,16 @@ def main():
     parser.add_argument("--source", default="kodi-addon", help="Kodi add-on source directory")
     parser.add_argument("--controller-db", help="Optional SDL GameControllerDB file to bundle from the pinned upstream checkout")
     parser.add_argument("--aml-library", required=True, help="Compiled libmoonlight-aml.so for the Amlogic decoder")
+    parser.add_argument("--gamestream-library", required=True, help="Target libgamestream.so.4")
+    parser.add_argument("--common-library", required=True, help="Target libmoonlight-common.so.4")
     parser.add_argument("--output", default="dist/script.moonlight.s805-0.1.0.zip")
     args = parser.parse_args()
 
     source = Path(args.source).resolve()
     binary = Path(args.binary).resolve()
     aml_library = Path(args.aml_library).resolve()
+    gamestream_library = Path(args.gamestream_library).resolve()
+    common_library = Path(args.common_library).resolve()
     if not binary.is_file():
         raise SystemExit("Moonlight executable not found: " + str(binary))
     check_arm_hard_float(binary)
@@ -72,6 +76,8 @@ def main():
         libdir = bindir / "lib"
         libdir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(str(aml_library), str(libdir / "libmoonlight-aml.so"))
+        shutil.copy2(str(gamestream_library), str(libdir / "libgamestream.so.4"))
+        shutil.copy2(str(common_library), str(libdir / "libmoonlight-common.so.4"))
         with zipfile.ZipFile(str(output), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for path in sorted(staging.rglob("*")):
                 if path.is_file():
