@@ -84,6 +84,94 @@ def run(args, show_progress=False, timeout=45):
         return ""
 
 
+
+def pair_with_pc(host):
+    if not os.path.isfile(BIN):
+        DIALOG.ok("Moonlight S805", "The Moonlight client binary is not installed yet.")
+        return
+    progress = None
+    log_file = None
+    proc = None
+    pin_shown = False
+    timed_out = False
+    try:
+        env = os.environ.copy()
+        addon_lib = os.path.join(os.path.dirname(BIN), "lib")
+        old_lib_path = env.get("LD_LIBRARY_PATH", "")
+        env["LD_LIBRARY_PATH"] = addon_lib + (os.pathsep + old_lib_path if old_lib_path else "")
+        log_file = open(LOG, "w")
+        proc = subprocess.Popen([BIN, "pair"] + host_args(host), stdout=log_file,
+                                stderr=subprocess.STDOUT, env=env)
+        progress = xbmcgui.DialogProgress()
+        progress.create("Moonlight S805", "Waiting for the pairing PIN...")
+        elapsed = 0
+        while proc.poll() is None and elapsed < 120 * 4:
+            if progress and progress.iscanceled():
+                proc.terminate()
+                break
+            try:
+                f = open(LOG, "r")
+                output = f.read()
+                f.close()
+            except Exception:
+                output = ""
+            try:
+                output = output.decode("utf-8", "replace")
+            except Exception:
+                pass
+            if not pin_shown:
+                for line in output.splitlines():
+                    if "PIN" in line:
+                        pin_shown = True
+                        progress.close()
+                        progress = None
+                        DIALOG.ok("Enter this PIN on your PC", line.strip())
+                        progress = xbmcgui.DialogProgress()
+                        progress.create("Moonlight S805", "Waiting for Sunshine to finish pairing...")
+                        break
+            if progress:
+                progress.update(min(95, int((elapsed * 100) / (120 * 4))),
+                                "Waiting for Sunshine to finish pairing...")
+            xbmc.sleep(250)
+            elapsed += 1
+        if proc.poll() is None:
+            proc.terminate()
+            xbmc.sleep(500)
+            if proc.poll() is None:
+                proc.kill()
+            timed_out = True
+        if log_file:
+            log_file.close()
+            log_file = None
+        try:
+            f = open(LOG, "r")
+            output = f.read()
+            f.close()
+        except Exception:
+            output = ""
+        try:
+            output = output.decode("utf-8", "replace")
+        except Exception:
+            pass
+        if progress:
+            progress.close()
+            progress = None
+        if timed_out:
+            DIALOG.ok("Moonlight pairing", "Pairing did not finish within 120 seconds. Please try again and enter the PIN promptly.")
+        elif "Succesfully paired" in output:
+            DIALOG.ok("Moonlight", "Pairing successful. You can now select List games.")
+        else:
+            DIALOG.ok("Moonlight pairing", output[-1200:] or "Pairing failed. See the log.")
+    except Exception as exc:
+        if progress:
+            progress.close()
+        if proc and proc.poll() is None:
+            proc.terminate()
+        if log_file:
+            log_file.close()
+        DIALOG.ok("Moonlight S805", str(exc))
+
+
 def host_args(host):
     return ["-platform", "aml", host]
 
@@ -97,18 +185,7 @@ def main():
         return
     base = host_args(host)
     if choice == 0:
-        output = run(["pair"] + base, show_progress=True, timeout=45)
-        pin = ""
-        for line in output.splitlines():
-            if "PIN" in line:
-                pin = line.strip()
-                break
-        if pin:
-            DIALOG.ok("Enter this PIN on your PC", pin)
-        elif "Succesfully paired" in output:
-            DIALOG.ok("Moonlight", "Pairing successful.")
-        else:
-            DIALOG.ok("Moonlight pairing", output[-1200:] or "Pairing failed. See the log.")
+        pair_with_pc(host)
         return
     if choice == 1:
         output = run(["list"] + base)
