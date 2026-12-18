@@ -42,8 +42,8 @@ def run(args, show_progress=False, timeout=45):
                 if progress.iscanceled():
                     proc.terminate()
                     break
-                progress.update(min(95, int((elapsed * 100) / (timeout * 4)),
-                                    "Waiting for the PC to respond...")
+                progress.update(min(95, int((elapsed * 100) / (timeout * 4))),
+                                "Waiting for the PC to respond...")
                 xbmc.sleep(250)
                 elapsed += 1
             if proc.poll() is None:
