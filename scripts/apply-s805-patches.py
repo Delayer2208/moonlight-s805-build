@@ -77,4 +77,47 @@ replace_once("third_party/moonlight-common-c/enet/CMakeLists.txt",
     "cmake_minimum_required(VERSION 2.8.12...3.20)",
     "cmake_minimum_required(VERSION 2.8.12)")
 
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n    SET_PORT(&saddr, VideoPortNumber);",
+    "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n"
+    "    SET_PORT(&saddr, VideoPortNumber);\n"
+    "    bool pingLogged = false;")
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "            sendto(rtpSocket, (char*)&VideoPingPayload, sizeof(VideoPingPayload), 0, (struct sockaddr*)&saddr, AddrLen);",
+    "            int sendResult = sendto(rtpSocket, (char*)&VideoPingPayload, sizeof(VideoPingPayload), 0, (struct sockaddr*)&saddr, AddrLen);\n"
+    "            if (!pingLogged) {\n"
+    "                if (sendResult < 0) Limelog(\"S805 video diagnostic: first UDP ping failed, socket error=%d, remote port=%u\\n\", (int)LastSocketError(), VideoPortNumber);\n"
+    "                else Limelog(\"S805 video diagnostic: first UDP ping sent %d bytes to remote port %u\\n\", sendResult, VideoPortNumber);\n"
+    "                pingLogged = true;\n"
+    "            }")
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "            sendto(rtpSocket, legacyPingData, sizeof(legacyPingData), 0, (struct sockaddr*)&saddr, AddrLen);",
+    "            int sendResult = sendto(rtpSocket, legacyPingData, sizeof(legacyPingData), 0, (struct sockaddr*)&saddr, AddrLen);\n"
+    "            if (!pingLogged) {\n"
+    "                if (sendResult < 0) Limelog(\"S805 video diagnostic: first legacy UDP ping failed, socket error=%d, remote port=%u\\n\", (int)LastSocketError(), VideoPortNumber);\n"
+    "                else Limelog(\"S805 video diagnostic: first legacy UDP ping sent %d bytes to remote port %u\\n\", sendResult, VideoPortNumber);\n"
+    "                pingLogged = true;\n"
+    "            }")
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "            Limelog(\"Received first video packet after %d ms\\n\", waitingForVideoMs);",
+    "            Limelog(\"S805 video diagnostic: received first video UDP packet (%d bytes) after %d ms; expected peer port %u\\n\", err, waitingForVideoMs, VideoPortNumber);")
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "    if (rtpSocket == INVALID_SOCKET) {\n        VideoCallbacks.cleanup();\n        return LastSocketError();\n    }",
+    "    if (rtpSocket == INVALID_SOCKET) {\n        Limelog(\"S805 video diagnostic: bindUdpSocket failed, socket error=%d\\n\", (int)LastSocketError());\n        VideoCallbacks.cleanup();\n        return LastSocketError();\n    }\n"
+    "    {\n"
+    "        struct sockaddr_storage localAddr;\n"
+    "        SOCKADDR_LEN localAddrLen = sizeof(localAddr);\n"
+    "        unsigned short localPort = 0;\n"
+    "        if (getsockname(rtpSocket, (struct sockaddr*)&localAddr, &localAddrLen) == 0) {\n"
+    "            if (localAddr.ss_family == AF_INET) localPort = ntohs(((struct sockaddr_in*)&localAddr)->sin_port);\n"
+    "#ifdef AF_INET6\n"
+    "            else if (localAddr.ss_family == AF_INET6) localPort = ntohs(((struct sockaddr_in6*)&localAddr)->sin6_port);\n"
+    "#endif\n"
+    "            Limelog(\"S805 video diagnostic: video UDP socket family=%d local port=%u, remote port=%u\\n\", localAddr.ss_family, localPort, VideoPortNumber);\n"
+    "        }\n"
+    "        else {\n"
+    "            Limelog(\"S805 video diagnostic: getsockname failed, socket error=%d\\n\", (int)LastSocketError());\n"
+    "        }\n"
+    "    }")
+
 print("Applied S805 source changes successfully.")
