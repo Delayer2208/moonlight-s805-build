@@ -87,8 +87,10 @@ jobs:
           struct.pack_into("<I", header, 36, 0x400)
           open("/tmp/moonlight-arm-header-fixture", "wb").write(header)
           open("/tmp/moonlight-aml-header-fixture", "wb").write(header)
+          open("/tmp/moonlight-gamestream-header-fixture", "wb").write(header)
+          open("/tmp/moonlight-common-header-fixture", "wb").write(header)
           PY
-          python3 scripts/package-kodi-addon.py --binary /tmp/moonlight-arm-header-fixture --aml-library /tmp/moonlight-aml-header-fixture --controller-db upstream/moonlight-embedded/third_party/SDL_GameControllerDB/gamecontrollerdb.txt --output /tmp/moonlight-s805-test.zip
+          python3 scripts/package-kodi-addon.py --binary /tmp/moonlight-arm-header-fixture --aml-library /tmp/moonlight-aml-header-fixture --gamestream-library /tmp/moonlight-gamestream-header-fixture --common-library /tmp/moonlight-common-header-fixture --controller-db upstream/moonlight-embedded/third_party/SDL_GameControllerDB/gamecontrollerdb.txt --output /tmp/moonlight-s805-test.zip
           python3 - <<'PY'
           import zipfile
           with zipfile.ZipFile("/tmp/moonlight-s805-test.zip") as archive:
@@ -96,6 +98,8 @@ jobs:
               assert "script.moonlight.s805/bin/moonlight" in names
               assert "script.moonlight.s805/resources/gamecontrollerdb.txt" in names
               assert "script.moonlight.s805/bin/lib/libmoonlight-aml.so" in names
+              assert "script.moonlight.s805/bin/lib/libgamestream.so.4" in names
+              assert "script.moonlight.s805/bin/lib/libmoonlight-common.so.4" in names
           PY
 
       - name: Validate feature patches
