@@ -29,6 +29,13 @@ void gs_discover_server(char *dest, unsigned short *port) {
   gs_error = "Automatic discovery is disabled; specify the PC IP address";
 }
 """)
+replace_once("src/main.c",
+    "int main(int argc, char* argv[]) {\n  CONFIGURATION config;",
+    "int main(int argc, char* argv[]) {\n"
+    "  /* Keep diagnostics visible while the stream process is still running. */\n"
+    "  setvbuf(stdout, NULL, _IOLBF, 0);\n"
+    "  setvbuf(stderr, NULL, _IOLBF, 0);\n"
+    "  CONFIGURATION config;")
 replace_once("src/video/aml.c",
     "codec_checkin_pts(&codecParam, decodeUnit->presentationTimeMs);",
     "codec_checkin_pts(&codecParam, (unsigned long)((decodeUnit->presentationTimeUs * 90) / 1000));")
