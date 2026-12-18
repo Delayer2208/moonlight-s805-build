@@ -20,32 +20,69 @@ def setting(key, prompt):
             ADDON.setSetting(key, value)
     return value
 
-def run(args):
+def run(args, show_progress=False, timeout=45):
     if not os.path.isfile(BIN):
         DIALOG.ok("Moonlight S805", "The Moonlight client binary is not installed yet.")
         return ""
+    progress = None
+    log_file = None
     try:
         env = os.environ.copy()
         addon_lib = os.path.join(os.path.dirname(BIN), "lib")
         old_lib_path = env.get("LD_LIBRARY_PATH", "")
         env["LD_LIBRARY_PATH"] = addon_lib + (os.pathsep + old_lib_path if old_lib_path else "")
-        proc = subprocess.Popen([BIN] + args, stdout=subprocess.PIPE,
+        log_file = open(LOG, "w")
+        proc = subprocess.Popen([BIN] + args, stdout=log_file,
                                 stderr=subprocess.STDOUT, env=env)
-        output = proc.communicate()[0]
+        if show_progress:
+            progress = xbmcgui.DialogProgress()
+            progress.create("Moonlight S805", "Contacting your PC...")
+            elapsed = 0
+            while proc.poll() is None and elapsed < timeout * 4:
+                if progress.iscanceled():
+                    proc.terminate()
+                    break
+                progress.update(min(95, int((elapsed * 100) / (timeout * 4)),
+                                    "Waiting for the PC to respond...")
+                xbmc.sleep(250)
+                elapsed += 1
+            if proc.poll() is None:
+                proc.terminate()
+                xbmc.sleep(500)
+                if proc.poll() is None:
+                    proc.kill()
+                timed_out = True
+            else:
+                timed_out = False
+        else:
+            proc.wait()
+            timed_out = False
+        log_file.close()
+        log_file = None
+        try:
+            f = open(LOG, "r")
+            output = f.read()
+            f.close()
+        except Exception:
+            output = ""
         try:
             output = output.decode("utf-8", "replace")
         except Exception:
             pass
-        try:
-            f = open(LOG, "w")
-            f.write(output.encode("utf-8") if isinstance(output, unicode) else output)
-            f.close()
-        except Exception:
-            pass
+        if timed_out:
+            output += "\\nPairing timed out after %d seconds. Check the PC IP, network connection, and Sunshine status." % timeout
+        if progress:
+            progress.close()
+            progress = None
         return output
     except Exception as exc:
+        if progress:
+            progress.close()
+        if log_file:
+            log_file.close()
         DIALOG.ok("Moonlight S805", str(exc))
         return ""
+
 
 def host_args(host):
     return ["-platform", "aml", host]
@@ -60,7 +97,7 @@ def main():
         return
     base = host_args(host)
     if choice == 0:
-        output = run(["pair"] + base)
+        output = run(["pair"] + base, show_progress=True, timeout=45)
         pin = ""
         for line in output.splitlines():
             if "PIN" in line:
