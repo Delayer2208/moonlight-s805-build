@@ -217,7 +217,7 @@ def main():
     ]
     DIALOG.ok("Moonlight", "Starting " + app + ". Kodi will be unavailable during streaming.")
     input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
-    run(["stream", "-app", app] + profiles[quality] + input_args + base)
+    run(["stream", "-debug", "-app", app] + profiles[quality] + input_args + base)
 
 if __name__ == "__main__":
     main()
