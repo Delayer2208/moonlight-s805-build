@@ -81,9 +81,9 @@ replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n    SET_PORT(&saddr, VideoPortNumber);",
     "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n"
     "    SET_PORT(&saddr, VideoPortNumber);\n"
-    "    bool pingLogged = false;\\n"
-    "    bool interruptedBeforeLoop = PltIsThreadInterrupted(&udpPingThread);\\n"
-    "    Limelog(\\\"S805 video diagnostic: VideoPing pre-loop state interrupted=%d, remote port=%u\\\\n\\\", interruptedBeforeLoop, VideoPortNumber);")
+    "    bool pingLogged = false;\n"
+    "    bool interruptedBeforeLoop = PltIsThreadInterrupted(&udpPingThread);\n"
+    "    Limelog(\"S805 video diagnostic: VideoPing pre-loop state interrupted=%d, remote port=%u\\n\", interruptedBeforeLoop, VideoPortNumber);")
 replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "static void VideoPingThreadProc(void* context) {\n    char legacyPingData[] = { 0x50, 0x49, 0x4E, 0x47 };",
     "static void VideoPingThreadProc(void* context) {\n    Limelog(\"S805 video diagnostic: VideoPing thread entered, payload mode=%u\\n\", (unsigned char)VideoPingPayload.payload[0]);\n    char legacyPingData[] = { 0x50, 0x49, 0x4E, 0x47 };")
