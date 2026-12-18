@@ -83,6 +83,13 @@ replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "    SET_PORT(&saddr, VideoPortNumber);\n"
     "    bool pingLogged = false;")
 replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "static void VideoPingThreadProc(void* context) {\n    char legacyPingData[] = { 0x50, 0x49, 0x4E, 0x47 };",
+    "static void VideoPingThreadProc(void* context) {\n    Limelog(\"S805 video diagnostic: VideoPing thread entered, payload mode=%u\\n\", (unsigned char)VideoPingPayload.payload[0]);\n    char legacyPingData[] = { 0x50, 0x49, 0x4E, 0x47 };")
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
+    "    err = PltCreateThread(\"VideoPing\", VideoPingThreadProc, NULL, &udpPingThread);",
+    "    Limelog(\"S805 video diagnostic: creating VideoPing thread\\n\");\n    err = PltCreateThread(\"VideoPing\", VideoPingThreadProc, NULL, &udpPingThread);\n    if (err != 0) Limelog(\"S805 video diagnostic: VideoPing thread creation failed, error=%d\\n\", err);")
+
+replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "            sendto(rtpSocket, (char*)&VideoPingPayload, sizeof(VideoPingPayload), 0, (struct sockaddr*)&saddr, AddrLen);",
     "            int sendResult = sendto(rtpSocket, (char*)&VideoPingPayload, sizeof(VideoPingPayload), 0, (struct sockaddr*)&saddr, AddrLen);\n"
     "            if (!pingLogged) {\n"
