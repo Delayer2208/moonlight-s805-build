@@ -84,10 +84,10 @@ replace_once("src/platform.c",
 # receive the same controller events and activate its UI underneath Moonlight.
 replace_once("src/input/evdev.c",
     "  bool is_touchscreen;\n",
-    "  bool is_touchscreen;\\n  bool is_gamepad;\\n")
+    "  bool is_touchscreen;\n  bool is_gamepad;\n")
 replace_once("src/input/evdev.c",
     "  devices[dev].is_touchscreen = is_touchscreen;\n",
-    "  devices[dev].is_touchscreen = is_touchscreen;\\n  devices[dev].is_gamepad = is_gamepad;\\n")
+    "  devices[dev].is_touchscreen = is_touchscreen;\n  devices[dev].is_gamepad = is_gamepad;\n")
 replace_once("src/input/evdev.c",
     "  if (grabbingDevices && (is_keyboard || is_mouse || is_touchscreen)) {",
     "  if (grabbingDevices && (is_keyboard || is_mouse || is_touchscreen || is_gamepad)) {")
