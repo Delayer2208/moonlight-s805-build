@@ -79,7 +79,7 @@ replace_once("third_party/moonlight-common-c/enet/CMakeLists.txt",
 
 replace_once("src/platform.c",
     '  case AML:\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n',
-    '  case AML:\n    /* Release the Amlogic video plane before handing the display back to Kodi. */\n    write_bool("/sys/class/video/disable_video", true);\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n')
+    '  case AML:\n    /* Release the Amlogic video plane before handing the display back to Kodi. */\n    write_bool("/sys/class/video/disable_video", false);\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n')
 # Exclusively grab gamepad event devices while streaming so Kodi cannot
 # receive the same controller events and activate its UI underneath Moonlight.
 replace_once("src/input/evdev.c",
