@@ -77,6 +77,10 @@ replace_once("third_party/moonlight-common-c/enet/CMakeLists.txt",
     "cmake_minimum_required(VERSION 2.8.12...3.20)",
     "cmake_minimum_required(VERSION 2.8.12)")
 
+replace_once("src/platform.c",
+    '  case AML:\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n',
+    '  case AML:\n    /* Release the Amlogic video plane before handing the display back to Kodi. */\n    write_bool("/sys/class/video/disable_video", true);\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n')
+
 replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n    SET_PORT(&saddr, VideoPortNumber);",
     "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n"
