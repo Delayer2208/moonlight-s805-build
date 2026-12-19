@@ -80,6 +80,21 @@ replace_once("third_party/moonlight-common-c/enet/CMakeLists.txt",
 replace_once("src/platform.c",
     '  case AML:\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n',
     '  case AML:\n    /* Release the Amlogic video plane before handing the display back to Kodi. */\n    write_bool("/sys/class/video/disable_video", true);\n    write_bool("/sys/class/graphics/fb0/blank", false);\n    write_bool("/sys/class/graphics/fb1/blank", false);\n    break;\n')
+# Exclusively grab gamepad event devices while streaming so Kodi cannot
+# receive the same controller events and activate its UI underneath Moonlight.
+replace_once("src/input/evdev.c",
+    "  bool is_touchscreen;\\n",
+    "  bool is_touchscreen;\\n  bool is_gamepad;\\n")
+replace_once("src/input/evdev.c",
+    "  devices[dev].is_touchscreen = is_touchscreen;\\n",
+    "  devices[dev].is_touchscreen = is_touchscreen;\\n  devices[dev].is_gamepad = is_gamepad;\\n")
+replace_once("src/input/evdev.c",
+    "  if (grabbingDevices && (is_keyboard || is_mouse || is_touchscreen)) {",
+    "  if (grabbingDevices && (is_keyboard || is_mouse || is_touchscreen || is_gamepad)) {")
+replace_once("src/input/evdev.c",
+    "    if ((devices[i].is_keyboard || devices[i].is_mouse || devices[i].is_touchscreen) && ioctl(devices[i].fd, EVIOCGRAB, 1) < 0) {",
+    "    if ((devices[i].is_keyboard || devices[i].is_mouse || devices[i].is_touchscreen || devices[i].is_gamepad) && ioctl(devices[i].fd, EVIOCGRAB, 1) < 0) {")
+
 
 replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "    memcpy(&saddr, &RemoteAddr, sizeof(saddr));\n    SET_PORT(&saddr, VideoPortNumber);",
