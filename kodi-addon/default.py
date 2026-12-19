@@ -221,6 +221,9 @@ def main():
     # The ALSA null sink is silent; restore normal audio after video reception is fixed.
     audio_args = ["-audio", "null"]
     run(["stream", "-debug", "-app", app] + profiles[quality] + input_args + audio_args + base)
+    # Moonlight exits cleanly, but the S805 display is not restored to Kodi.
+    # Reboot only after the stream process has fully exited.
+    xbmc.executebuiltin("Reboot")
 
 if __name__ == "__main__":
     main()
