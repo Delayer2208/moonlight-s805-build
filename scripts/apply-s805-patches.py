@@ -148,4 +148,37 @@ replace_once("third_party/moonlight-common-c/src/VideoStream.c",
     "        }\n"
     "    }")
 
+
+# The upstream quit path only checks keyboard modifiers. Although it defines
+# QUIT_BUTTONS, it never checks the controller's buttonFlags, so the controller
+# exit chord cannot terminate loop_main(). Detect Play+Back+both shoulders and
+# return from the handler once all four buttons have been released.
+replace_once("src/input/evdev.c",
+    """        if (ev->value) {
+          dev->buttonFlags |= gamepadCode;
+          dev->btnDownTime.tv_sec = ev->time.tv_sec;
+          dev->btnDownTime.tv_usec = ev->time.tv_usec;
+        } else
+          dev->buttonFlags &= ~gamepadCode;
+
+        if (mouseEmulationEnabled && gamepadCode == PLAY_FLAG && ev->value == 0) {""",
+    """        if (ev->value) {
+          dev->buttonFlags |= gamepadCode;
+          dev->btnDownTime.tv_sec = ev->time.tv_sec;
+          dev->btnDownTime.tv_usec = ev->time.tv_usec;
+        } else
+          dev->buttonFlags &= ~gamepadCode;
+
+        if ((dev->buttonFlags & QUIT_BUTTONS) == QUIT_BUTTONS) {
+          if (!waitingToExitOnModifiersUp)
+            fprintf(stderr, "Controller quit combo detected; release all four buttons to exit\\n");
+          waitingToExitOnModifiersUp = true;
+        } else if (waitingToExitOnModifiersUp &&
+                   (dev->buttonFlags & QUIT_BUTTONS) == 0) {
+          fprintf(stderr, "Controller quit combo released; leaving stream loop\\n");
+          return false;
+        }
+
+        if (mouseEmulationEnabled && gamepadCode == PLAY_FLAG && ev->value == 0) {""")
+
 print("Applied S805 source changes successfully.")
