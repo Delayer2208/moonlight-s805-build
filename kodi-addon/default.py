@@ -217,7 +217,10 @@ def main():
     ]
     DIALOG.ok("Moonlight", "Starting " + app + ". Kodi will be unavailable during streaming.")
     input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
-    run(["stream", "-debug", "-app", app] + profiles[quality] + input_args + base)
+    # Diagnostic build: keep the stream alive even if the S805 ALSA device fails.
+    # The ALSA null sink is silent; restore normal audio after video reception is fixed.
+    audio_args = ["-audio", "null"]
+    run(["stream", "-debug", "-app", app] + profiles[quality] + input_args + audio_args + base)
 
 if __name__ == "__main__":
     main()
