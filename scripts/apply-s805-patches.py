@@ -186,65 +186,65 @@ replace_once("src/input/evdev.c",
 # subsystem is releasing the main PCM. Retry only that condition, and
 # return the original ALSA error so the connection layer can keep video alive.
 replace_once("src/audio/alsa.c",
-    "#include <string.h>\\n",
-    "#include <string.h>\\n#include <errno.h>\\n#include <unistd.h>\\n")
+    "#include <string.h>\n",
+    "#include <string.h>\n#include <errno.h>\n#include <unistd.h>\n")
 replace_once("src/audio/alsa.c",
-    "static int samplesPerFrame;\\n",
-    "static int samplesPerFrame;\\nstatic void alsa_renderer_cleanup();\\n")
+    "static int samplesPerFrame;\n",
+    "static int samplesPerFrame;\nstatic void alsa_renderer_cleanup();\n")
 replace_once("src/audio/alsa.c",
-    "  int rc;\\n  unsigned char alsaMapping[AUDIO_CONFIGURATION_MAX_CHANNEL_COUNT];",
-    "  int rc;\\n  int attempt;\\n  unsigned char alsaMapping[AUDIO_CONFIGURATION_MAX_CHANNEL_COUNT];")
+    "  int rc;\n  unsigned char alsaMapping[AUDIO_CONFIGURATION_MAX_CHANNEL_COUNT];",
+    "  int rc;\n  int attempt;\n  unsigned char alsaMapping[AUDIO_CONFIGURATION_MAX_CHANNEL_COUNT];")
 replace_once("src/audio/alsa.c",
     "  CHECK_RETURN(snd_pcm_open(&handle, audio_device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK))",
-    "  for (attempt = 1; attempt <= 20; ++attempt) {\\n"
-    "    rc = snd_pcm_open(&handle, audio_device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);\\n"
-    "    if (rc != -EBUSY) break;\\n"
-    "    fprintf(stderr, \\"ALSA device %s is busy; retry %d/20\\\\n\\", audio_device, attempt);\\n"
-    "    if (attempt < 20) usleep(250000);\\n"
-    "  }\\n"
-    "  if (rc < 0) {\\n"
-    "    fprintf(stderr, \\"ALSA failed to open %s after %d attempt(s): %d\\\\n\\", audio_device, attempt, rc);\\n"
-    "    alsa_renderer_cleanup();\\n"
-    "    return rc;\\n"
+    "  for (attempt = 1; attempt <= 20; ++attempt) {\n"
+    "    rc = snd_pcm_open(&handle, audio_device, SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK);\n"
+    "    if (rc != -EBUSY) break;\n"
+    "    fprintf(stderr, \"ALSA device %s is busy; retry %d/20\\n\", audio_device, attempt);\n"
+    "    if (attempt < 20) usleep(250000);\n"
+    "  }\n"
+    "  if (rc < 0) {\n"
+    "    fprintf(stderr, \"ALSA failed to open %s after %d attempt(s): %d\\n\", audio_device, attempt, rc);\n"
+    "    alsa_renderer_cleanup();\n"
+    "    return rc;\n"
     "  }")
 # Preserve the original ALSA EBUSY code and keep the video stream running
 # without audio only when the PCM remains busy after the bounded retries.
 replace_once("third_party/moonlight-common-c/src/Connection.c",
-    '#include "Limelight-internal.h"\\n',
-    '#include "Limelight-internal.h"\\n#include <errno.h>\\n')
+    '#include "Limelight-internal.h"\n',
+    '#include "Limelight-internal.h"\n#include <errno.h>\n')
 replace_once("third_party/moonlight-common-c/src/Connection.c",
-    "static int stage = STAGE_NONE;\\n",
-    "static int stage = STAGE_NONE;\\nstatic bool audioStreamStarted;\\n")
+    "static int stage = STAGE_NONE;\n",
+    "static int stage = STAGE_NONE;\nstatic bool audioStreamStarted;\n")
 replace_once("third_party/moonlight-common-c/src/Connection.c",
-    "    int err;\\n\\n    if (drCallbacks != NULL",
-    "    int err;\\n\\n    audioStreamStarted = false;\\n\\n    if (drCallbacks != NULL")
+    "    int err;\n\n    if (drCallbacks != NULL",
+    "    int err;\n\n    audioStreamStarted = false;\n\n    if (drCallbacks != NULL")
 replace_once("third_party/moonlight-common-c/src/Connection.c",
-    "        Limelog(\\"Stopping audio stream...\\");\\n        stopAudioStream();\\n        stage--;",
-    "        if (audioStreamStarted) {\\n"
-    "            Limelog(\\"Stopping audio stream...\\");\\n"
-    "            stopAudioStream();\\n"
-    "            audioStreamStarted = false;\\n"
-    "        }\\n"
-    "        else {\\n"
-    "            Limelog(\\"Audio stream was not started; skipping audio cleanup\\\\n\\");\\n"
-    "        }\\n"
+    "        Limelog(\"Stopping audio stream...\");\n        stopAudioStream();\n        stage--;",
+    "        if (audioStreamStarted) {\n"
+    "            Limelog(\"Stopping audio stream...\");\n"
+    "            stopAudioStream();\n"
+    "            audioStreamStarted = false;\n"
+    "        }\n"
+    "        else {\n"
+    "            Limelog(\"Audio stream was not started; skipping audio cleanup\\n\");\n"
+    "        }\n"
     "        stage--;")
 replace_once("third_party/moonlight-common-c/src/Connection.c",
-    "    if (err != 0) {\\n        Limelog(\\"Audio stream start failed: %d\\\\n\\", err);\\n        ListenerCallbacks.stageFailed(STAGE_AUDIO_STREAM_START, err);\\n        goto Cleanup;\\n    }\\n    stage++;\\n    LC_ASSERT(stage == STAGE_AUDIO_STREAM_START);",
-    "    if (err != 0) {\\n"
-    "        if (err == -EBUSY) {\\n"
-    "            Limelog(\\"ALSA device remained busy after retries; continuing video-only\\\\n\\");\\n"
-    "        }\\n"
-    "        else {\\n"
-    "            Limelog(\\"Audio stream start failed: %d\\\\n\\", err);\\n"
-    "            ListenerCallbacks.stageFailed(STAGE_AUDIO_STREAM_START, err);\\n"
-    "            goto Cleanup;\\n"
-    "        }\\n"
-    "    }\\n"
-    "    else {\\n"
-    "        audioStreamStarted = true;\\n"
-    "    }\\n"
-    "    stage++;\\n"
+    "    if (err != 0) {\n        Limelog(\"Audio stream start failed: %d\\n\", err);\n        ListenerCallbacks.stageFailed(STAGE_AUDIO_STREAM_START, err);\n        goto Cleanup;\n    }\n    stage++;\n    LC_ASSERT(stage == STAGE_AUDIO_STREAM_START);",
+    "    if (err != 0) {\n"
+    "        if (err == -EBUSY) {\n"
+    "            Limelog(\"ALSA device remained busy after retries; continuing video-only\\n\");\n"
+    "        }\n"
+    "        else {\n"
+    "            Limelog(\"Audio stream start failed: %d\\n\", err);\n"
+    "            ListenerCallbacks.stageFailed(STAGE_AUDIO_STREAM_START, err);\n"
+    "            goto Cleanup;\n"
+    "        }\n"
+    "    }\n"
+    "    else {\n"
+    "        audioStreamStarted = true;\n"
+    "    }\n"
+    "    stage++;\n"
     "    LC_ASSERT(stage == STAGE_AUDIO_STREAM_START);")
 
 print("Applied S805 source changes successfully.")
