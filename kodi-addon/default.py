@@ -220,7 +220,7 @@ def main():
     # Bypass the broken sysdefault/dmix route and open the S805 main PCM directly.
     # Device 0 is AML PCM; device 1 is the separate SPDIF output.
     audio_args = ["-audio", "hw:0,0"]
-    run(["stream", "-debug", "-app", app] + profiles[quality] + input_args + audio_args + base)
+    run(["stream", "-debug", "-nomouseemulation", "-app", app] + profiles[quality] + input_args + audio_args + base)
     # Moonlight exits cleanly, but the S805 display is not restored to Kodi.
     # Reboot only after the stream process has fully exited.
     xbmc.executebuiltin("Reboot")
