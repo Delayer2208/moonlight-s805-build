@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Kodi 18 / Python 2.7 compatible Moonlight S805 launcher.
 import os
+import sys
 import subprocess
 import xbmc
 import xbmcaddon
@@ -172,13 +173,136 @@ def pair_with_pc(host):
         DIALOG.ok("Moonlight S805", str(exc))
 
 
+
+BRIGHTNESS_PATH = "/sys/class/video/brightness"
+
+class BrightnessWindow(xbmcgui.WindowDialog):
+    def __init__(self, saved_offset):
+        xbmcgui.WindowDialog.__init__(self)
+        self.done = False
+        self.result = None
+        self.slider = xbmcgui.ControlSlider(220, 320, 840, 44)
+        self.value_label = xbmcgui.ControlLabel(180, 245, 920, 50,
+            "Brightness adjustment: %+d" % saved_offset, "font20", "0xFFFFFFFF")
+        self.addControl(xbmcgui.ControlLabel(180, 185, 920, 55,
+            "Set Moonlight brightness", "font24", "0xFFFFFFFF"))
+        self.addControl(self.value_label)
+        self.slider.setInt(saved_offset + 50)
+        self.addControl(self.slider)
+        self.addControl(xbmcgui.ControlLabel(220, 365, 840, 40,
+            "D-pad left/right: darker or brighter  |  0 = unchanged",
+            "font13", "0xFFCCCCCC"))
+        self.addControl(xbmcgui.ControlButton(470, 435, 150, 48, "Start stream"))
+        self.addControl(xbmcgui.ControlButton(650, 435, 150, 48, "Cancel"))
+        self.setFocus(self.slider)
+
+    def onAction(self, action):
+        action_id = action.getId()
+        if action_id in (10, 92):
+            self.done = True
+            self.result = None
+            self.close()
+            return
+        offset = self.slider.getInt() - 50
+        self.value_label.setLabel("Brightness adjustment: %+d" % offset)
+
+    def onClick(self, control_id):
+        if control_id == 30:
+            self.result = self.slider.getInt() - 50
+            self.done = True
+            self.close()
+        elif control_id == 31:
+            self.result = None
+            self.done = True
+            self.close()
+
+def choose_brightness():
+    try:
+        saved = int(ADDON.getSetting("brightness_offset") or "0")
+    except Exception:
+        saved = 0
+    saved = max(-50, min(50, saved))
+    window = BrightnessWindow(saved)
+    window.show()
+    while not window.done:
+        xbmc.sleep(100)
+    result = window.result
+    del window
+    if result is not None:
+        ADDON.setSetting("brightness_offset", str(result))
+    return result
+
+def read_brightness():
+    try:
+        f = open(BRIGHTNESS_PATH, "r")
+        value = int(f.read().strip(), 0)
+        f.close()
+        return value
+    except Exception:
+        return None
+
+def write_brightness(value):
+    f = open(BRIGHTNESS_PATH, "w")
+    f.write(str(int(value)))
+    f.close()
+
+def launch_stream(host, app):
+    quality = DIALOG.select("Streaming quality",
+                            ["720p / 60 FPS / 10 Mbps",
+                             "720p / 30 FPS / 6 Mbps",
+                             "1080p / 30 FPS / 12 Mbps"])
+    if quality < 0:
+        return
+    profiles = [
+        ["-720", "-fps", "60", "-bitrate", "10000"],
+        ["-720", "-fps", "30", "-bitrate", "6000"],
+        ["-1080", "-fps", "30", "-bitrate", "12000"]
+    ]
+    brightness_offset = choose_brightness()
+    if brightness_offset is None:
+        return
+
+    original_brightness = read_brightness()
+    brightness_applied = False
+    if original_brightness is not None:
+        try:
+            write_brightness(original_brightness + brightness_offset)
+            brightness_applied = True
+        except Exception:
+            DIALOG.ok("Moonlight brightness",
+                      "Could not change /sys/class/video/brightness. Continuing with current brightness.")
+    else:
+        DIALOG.ok("Moonlight brightness",
+                  "The S805 brightness control is unavailable. Continuing with current brightness.")
+
+    input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
+    audio_args = ["-audio", "hw:0,0"]
+    try:
+        run(["stream", "-debug", "-nomouseemulation", "-app", app] +
+            profiles[quality] + input_args + audio_args + host_args(host))
+    finally:
+        if brightness_applied:
+            try:
+                write_brightness(original_brightness)
+            except Exception:
+                pass
+        xbmc.executebuiltin("Reboot")
+
 def host_args(host):
     return ["-platform", "aml", host]
+
 
 def main():
     host = setting("host", "Enter your gaming PC IP address")
     if not host:
         return
+
+    # Kodi favourites: RunScript(script.moonlight.s805,Playnite) / Desktop
+    direct_app = sys.argv[1].strip() if len(sys.argv) > 1 else None
+    if direct_app:
+        launch_stream(host, direct_app)
+        return
+
     choice = DIALOG.select("Moonlight - " + host,
                            ["Pair with PC", "List games", "Stream a game"])
     if choice < 0:
@@ -191,6 +315,7 @@ def main():
         output = run(["list"] + base)
         DIALOG.textviewer("Available games", output or "No game list returned. See the log.")
         return
+
     output = run(["list"] + base)
     apps = []
     for line in output.splitlines():
@@ -203,27 +328,7 @@ def main():
     selected = DIALOG.select("Choose a game", apps)
     if selected < 0:
         return
-    app = apps[selected]
-    quality = DIALOG.select("Streaming quality",
-                            ["720p / 60 FPS / 10 Mbps",
-                             "720p / 30 FPS / 6 Mbps",
-                             "1080p / 30 FPS / 12 Mbps"])
-    if quality < 0:
-        return
-    profiles = [
-        ["-720", "-fps", "60", "-bitrate", "10000"],
-        ["-720", "-fps", "30", "-bitrate", "6000"],
-        ["-1080", "-fps", "30", "-bitrate", "12000"]
-    ]
-    DIALOG.ok("Moonlight", "Starting " + app + ". Kodi will be unavailable during streaming.")
-    input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
-    # Bypass the broken sysdefault/dmix route and open the S805 main PCM directly.
-    # Device 0 is AML PCM; device 1 is the separate SPDIF output.
-    audio_args = ["-audio", "hw:0,0"]
-    run(["stream", "-debug", "-nomouseemulation", "-app", app] + profiles[quality] + input_args + audio_args + base)
-    # Moonlight exits cleanly, but the S805 display is not restored to Kodi.
-    # Reboot only after the stream process has fully exited.
-    xbmc.executebuiltin("Reboot")
+    launch_stream(host, apps[selected])
 
 if __name__ == "__main__":
     main()
