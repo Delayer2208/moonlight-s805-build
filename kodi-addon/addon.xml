@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.moonlight.s805" name="Moonlight S805" version="0.1.0" provider-name="Moonlight S805">
+<addon id="script.moonlight.s805" name="Moonlight S805" version="0.1.5" provider-name="Moonlight S805">
   <requires>
     <import addon="xbmc.python" version="2.1.0"/>
   </requires>
