@@ -174,7 +174,7 @@ def pair_with_pc(host):
 
 
 
-BRIGHTNESS_PATH = "/sys/class/video/brightness"
+BRIGHTNESS_PATH = "/sys/class/video/vpp_brightness"
 
 class BrightnessWindow(xbmcgui.WindowDialog):
     def __init__(self, saved_offset):
@@ -183,14 +183,14 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         self.result = None
         self.slider = xbmcgui.ControlSlider(220, 320, 840, 44, None, None, None, 0)
         self.value_label = xbmcgui.ControlLabel(180, 245, 920, 50,
-            "Brightness adjustment: %+d" % saved_offset, "font20", "0xFFFFFFFF")
+            "Brightness: %d" % saved_offset, "font20", "0xFFFFFFFF")
         self.addControl(xbmcgui.ControlLabel(180, 185, 920, 55,
             "Set Moonlight brightness", "font24", "0xFFFFFFFF"))
         self.addControl(self.value_label)
-        self.slider.setInt(saved_offset + 50, 0, 1, 100)
+        self.slider.setInt(saved_offset, -50, 1, 0)
         self.addControl(self.slider)
         self.addControl(xbmcgui.ControlLabel(220, 365, 840, 40,
-            "D-pad left/right: darker or brighter  |  0 = unchanged",
+            "Brightness range: 0 (unchanged) to -50 (darker)",
             "font13", "0xFFCCCCCC"))
         self.start_button = xbmcgui.ControlButton(470, 435, 150, 48, "Start stream")
         self.cancel_button = xbmcgui.ControlButton(650, 435, 150, 48, "Cancel")
@@ -205,12 +205,12 @@ class BrightnessWindow(xbmcgui.WindowDialog):
             self.result = None
             self.close()
             return
-        offset = self.slider.getInt() - 50
-        self.value_label.setLabel("Brightness adjustment: %+d" % offset)
+        level = self.slider.getInt()
+        self.value_label.setLabel("Brightness: %d" % level)
 
     def onClick(self, control_id):
         if control_id == self.start_button.getId():
-            self.result = self.slider.getInt() - 50
+            self.result = self.slider.getInt()
             self.done = True
             self.close()
         elif control_id == self.cancel_button.getId():
@@ -223,7 +223,7 @@ def choose_brightness():
         saved = int(ADDON.getSetting("brightness_offset") or "0")
     except Exception:
         saved = 0
-    saved = max(-50, min(50, saved))
+    saved = max(-50, min(0, saved))
     window = BrightnessWindow(saved)
     window.show()
     while not window.done:
@@ -268,14 +268,14 @@ def launch_stream(host, app):
     brightness_applied = False
     if original_brightness is not None:
         try:
-            write_brightness(original_brightness + brightness_offset)
+            write_brightness(brightness_offset)
             brightness_applied = True
         except Exception:
             DIALOG.ok("Moonlight brightness",
-                      "Could not change /sys/class/video/brightness. Continuing with current brightness.")
+                      "Could not change /sys/class/video/vpp_brightness. Continuing with current brightness.")
     else:
         DIALOG.ok("Moonlight brightness",
-                  "The S805 brightness control is unavailable. Continuing with current brightness.")
+                  "The S805 VPP brightness control is unavailable. Continuing with current brightness.")
 
     input_args = ["-mapping", MAPPING] if os.path.isfile(MAPPING) else ["-viewonly"]
     audio_args = ["-audio", "hw:0,0"]
