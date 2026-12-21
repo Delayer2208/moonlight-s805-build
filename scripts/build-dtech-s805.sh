@@ -10,7 +10,7 @@ fi
 LE_ROOT="$(cd "$1" && pwd)"
 MOONLIGHT_SOURCE="$(cd "$2" && pwd)"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUTPUT="${3:-$REPO_ROOT/dist/script.moonlight.s805-0.1.0.zip}"
+OUTPUT="${3:-$REPO_ROOT/dist/script.moonlight.s805-0.1.5.zip}"
 
 if [[ "$(id -u)" -eq 0 ]]; then
   echo "Run as an ordinary user; the LibreELEC build system refuses root builds." >&2
