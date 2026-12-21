@@ -34,7 +34,7 @@ def main():
     parser.add_argument("--aml-library", required=True, help="Compiled libmoonlight-aml.so for the Amlogic decoder")
     parser.add_argument("--gamestream-library", required=True, help="Target libgamestream.so.4")
     parser.add_argument("--common-library", required=True, help="Target libmoonlight-common.so.4")
-    parser.add_argument("--output", default="dist/script.moonlight.s805-0.1.0.zip")
+    parser.add_argument("--output", default="dist/script.moonlight.s805-0.1.5.zip")
     args = parser.parse_args()
 
     source = Path(args.source).resolve()
