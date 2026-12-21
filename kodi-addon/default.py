@@ -187,7 +187,7 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         self.addControl(xbmcgui.ControlLabel(180, 185, 920, 55,
             "Set Moonlight brightness", "font24", "0xFFFFFFFF"))
         self.addControl(self.value_label)
-        self.slider.setInt(saved_offset, -50, 1, 0)
+        self.slider.setInt(saved_offset, -50, 5, 0)
         self.addControl(self.slider)
         self.addControl(xbmcgui.ControlLabel(220, 365, 840, 40,
             "Brightness range: 0 (unchanged) to -50 (darker)",
