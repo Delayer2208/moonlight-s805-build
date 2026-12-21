@@ -54,12 +54,12 @@ jobs:
           bash ./scripts/build-dtech-s805.sh \
             "$GITHUB_WORKSPACE/upstream/LibreELEC-AML" \
             "$GITHUB_WORKSPACE/upstream/moonlight-embedded" \
-            "$GITHUB_WORKSPACE/dist/script.moonlight.s805-0.1.0.zip"
+            "$GITHUB_WORKSPACE/dist/script.moonlight.s805-0.1.5.zip"
 
       - name: Upload Kodi ZIP
         uses: actions/upload-artifact@v4
         with:
           name: moonlight-s805-kodi-addon
-          path: dist/script.moonlight.s805-0.1.0.zip
+          path: dist/script.moonlight.s805-0.1.5.zip
           if-no-files-found: error
           retention-days: 14
