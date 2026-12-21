@@ -192,8 +192,10 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         self.addControl(xbmcgui.ControlLabel(220, 365, 840, 40,
             "D-pad left/right: darker or brighter  |  0 = unchanged",
             "font13", "0xFFCCCCCC"))
-        self.addControl(xbmcgui.ControlButton(470, 435, 150, 48, "Start stream"))
-        self.addControl(xbmcgui.ControlButton(650, 435, 150, 48, "Cancel"))
+        self.start_button = xbmcgui.ControlButton(470, 435, 150, 48, "Start stream")
+        self.cancel_button = xbmcgui.ControlButton(650, 435, 150, 48, "Cancel")
+        self.addControl(self.start_button)
+        self.addControl(self.cancel_button)
         self.setFocus(self.slider)
 
     def onAction(self, action):
@@ -207,11 +209,11 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         self.value_label.setLabel("Brightness adjustment: %+d" % offset)
 
     def onClick(self, control_id):
-        if control_id == 30:
+        if control_id == self.start_button.getId():
             self.result = self.slider.getInt() - 50
             self.done = True
             self.close()
-        elif control_id == 31:
+        elif control_id == self.cancel_button.getId():
             self.result = None
             self.done = True
             self.close()
