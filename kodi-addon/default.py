@@ -181,7 +181,7 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         xbmcgui.WindowDialog.__init__(self)
         self.done = False
         self.result = None
-        self.slider = xbmcgui.ControlSlider(220, 320, 840, 44, "", "", "", 0)
+        self.slider = xbmcgui.ControlSlider(220, 320, 840, 44, None, None, None, 0)
         self.value_label = xbmcgui.ControlLabel(180, 245, 920, 50,
             "Brightness adjustment: %+d" % saved_offset, "font20", "0xFFFFFFFF")
         self.addControl(xbmcgui.ControlLabel(180, 185, 920, 55,
