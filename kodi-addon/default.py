@@ -181,13 +181,13 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         xbmcgui.WindowDialog.__init__(self)
         self.done = False
         self.result = None
-        self.slider = xbmcgui.ControlSlider(220, 320, 840, 44)
+        self.slider = xbmcgui.ControlSlider(220, 320, 840, 44, "", "", "", 0)
         self.value_label = xbmcgui.ControlLabel(180, 245, 920, 50,
             "Brightness adjustment: %+d" % saved_offset, "font20", "0xFFFFFFFF")
         self.addControl(xbmcgui.ControlLabel(180, 185, 920, 55,
             "Set Moonlight brightness", "font24", "0xFFFFFFFF"))
         self.addControl(self.value_label)
-        self.slider.setInt(saved_offset + 50)
+        self.slider.setInt(saved_offset + 50, 0, 1, 100)
         self.addControl(self.slider)
         self.addControl(xbmcgui.ControlLabel(220, 365, 840, 40,
             "D-pad left/right: darker or brighter  |  0 = unchanged",
