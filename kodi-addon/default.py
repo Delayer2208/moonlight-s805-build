@@ -196,6 +196,10 @@ class BrightnessWindow(xbmcgui.WindowDialog):
         self.cancel_button = xbmcgui.ControlButton(650, 435, 150, 48, "Cancel")
         self.addControl(self.start_button)
         self.addControl(self.cancel_button)
+        # Explicit navigation is more reliable on older Kodi 18 builds.
+        self.slider.setNavigation(self.slider, self.start_button, self.slider, self.slider)
+        self.start_button.setNavigation(self.slider, self.start_button, self.start_button, self.cancel_button)
+        self.cancel_button.setNavigation(self.slider, self.cancel_button, self.start_button, self.cancel_button)
         self.setFocus(self.slider)
 
     def onAction(self, action):
